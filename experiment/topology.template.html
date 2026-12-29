@@ -111,6 +111,27 @@ header { padding-bottom:4px }
 #research summary { cursor:pointer; color:var(--ink); margin-top:14px }
 .score span,.key,.field-link {font-size:.84rem}
 @media(max-width:420px){.score > div{padding:8px 6px}.score strong{font-size:.95rem}}
+
+#question {font-size:clamp(1.13rem,2vw,1.4rem);line-height:1.25;margin:16px 0 6px}
+.intro {margin:0;max-width:102ch}
+#rules {margin-top:6px;color:var(--sub);max-width:89ch}
+#rules summary {cursor:pointer;color:var(--gold);width:fit-content;font-size:.92rem}
+#rules p {margin:6px 0}
+#rules b,#research strong {color:var(--ink)}
+#comparison {display:none}
+#research figure {margin:16px 0 0}
+#research img {display:block;width:100%;background:#fff;padding:7px}
+#research figcaption {font-size:.9rem;margin:8px 0 0}
+#research h3 {line-height:1.45}
+@media(max-width:780px){
+ #comparison {display:table;width:100%;font-size:.87rem;border-collapse:collapse;margin-bottom:12px;background:var(--panel);font-variant-numeric:tabular-nums}
+ #comparison th,#comparison td {padding:5px 7px;text-align:right;border-bottom:1px solid var(--border)}
+ #comparison th:first-child {text-align:left}
+ #comparison thead {color:var(--sub)}
+ #comparison .good {color:var(--mint)}
+ #comparison .bad {color:var(--rose)}
+ #research img {padding:3px}
+}
 </style>
 </head>
 <body>
@@ -127,7 +148,13 @@ header { padding-bottom:4px }
   </div>
 </header>
 <div role="tabpanel" id="demo" aria-labelledby="demo-tab">
-  <p class="intro">Does adding a worker at Shop 01 help all 16 shops? After step 8, one map has many more links between groups.</p>
+  <h2 id="question">Can we trust the result halfway through a shift?</h2>
+  <p class="intro">Shop 01 gets an extra worker. Both maps start with the same 16 print shops. After step 8, one map has more links between groups.</p>
+  <details id="rules"><summary>How the shops work</summary>
+    <p><b>Shops.</b> Each shop can finish only so much work per step. If it has more than it can handle, it falls behind.</p>
+    <p><b>Orders.</b> A shop can ask a partner to take a printing job due later. Both must have room to accept it. The moving parcels show bookings with the extra worker.</p>
+    <p><b>Dotted lines.</b> These connect partners. In this model, a shop that falls behind puts pressure on its neighbors at the next step. When links change, jobs already booked stay with the shops that accepted them.</p>
+  </details>
 <section class="command" aria-label="Shift controls">
   <div class="phase"><strong id="scene" aria-live="polite">Before opening</strong><span id="tick">Step 0 of 14</span></div>
   <div class="track" id="track" aria-hidden="true"></div>
@@ -139,11 +166,16 @@ header { padding-bottom:4px }
 </section>
 <p id="story" aria-live="polite" style="margin:0 0 12px;color:var(--gold);font-size:.92rem"></p>
 <section class="guess" id="forecast" aria-label="Choose a prediction" hidden>
-  <p>Will the worker help at closing? Pick a guess, then press “Watch the ending”.</p>
+  <p>Will the worker still help at closing? Guess, then press “Watch the ending”. Your guess won’t change the replay.</p>
   <button type="button" data-guess="helps" aria-pressed="false">Help in both</button>
   <button type="button" data-guess="splits" aria-pressed="false">Opposite outcomes</button>
   <button type="button" data-guess="harms" aria-pressed="false">Harm in both</button>
 </section>
+<table id="comparison" aria-label="Shops behind out of 16">
+<thead><tr><th>Shops behind</th><th>Usual</th><th>With help</th><th>Change</th></tr></thead>
+<tbody><tr><th scope="row"></th><td></td><td></td><td></td></tr>
+<tr><th scope="row"></th><td></td><td></td><td></td></tr></tbody>
+</table>
 <div class="boards" id="arena">
   <section class="board" aria-labelledby="local-title">
     <div class="board-header"><h2 id="local-title">Mostly local links</h2><span class="links"></span></div>
@@ -188,18 +220,33 @@ header { padding-bottom:4px }
 </section>
 </div>
 <article role="tabpanel" id="research" aria-labelledby="research-tab" tabindex="0" hidden>
-  <h2>Does the extra worker still help at closing?</h2>
-  <p>Shop 01 can catch up sooner with help. That gives the shops time to accept more orders. When those orders come due, delays can spread to partners.</p>
+  <h2>How soon can we tell whether a decision helped?</h2>
+  <p>I started ELSEWHERE by replaying a train journey. I could run the same trip twice and change one decision. If one version looked better halfway through, could I save time by stopping there?</p>
+  <p>Print shops gave me a way to test that idea. When a shop catches up, it can promise to do more work later. A count of shops running late misses those promises.</p>
+  <h3>What changed between the maps?</h3>
   <p id="design"></p>
-  <h3>Results across 32,768 paired shifts per map</h3>
-  <p>The demo shows one shift chosen to make the difference easy to see. These averages show how the worker changed the percentage of shops behind at closing.</p>
+  <p>Each pair of runs used the same incoming work and order requests. Only Shop 01 got extra staff. I counted how many of the 16 shops were behind with the worker and how many were behind without one.</p>
+  <h3>Did the early lead last?</h3>
+  <p id="example"></p>
+  <p>I chose that shift because the difference is easy to see. Across 32,768 paired shifts per map, the average changes were smaller. The numbers below show how the worker changed the share of shops behind at closing.</p>
   <dl id="means"></dl>
   <p id="interpretation"></p>
-  <h3>What the other tests found</h3>
-  <p><strong>Extra orders mattered.</strong> When both staffing choices had to take the same orders, the worker could no longer make a shop fall behind in this model.</p>
-  <p><strong>Timing mattered.</strong> In a second model, unfinished jobs waited in a queue. In one test, 31 of 36 map pairs showed opposite effects at closing. None did when we averaged the backlog over the late shift.</p>
-  <p><strong>How big was the change?</strong> We used real IT ticket counts and handoffs to simulate staffing changes. The effect switched direction in 10 of 752 comparisons based on recorded routes. All ten involved one team in March. None cleared the study’s threshold of 0.01 work units per team in both directions.</p>
-  <p><strong>Could we stop early?</strong> At all four computing budgets, finishing fewer runs gave more correct decisions than starting more runs and choosing which ones to finish.</p>
+  <p>Why could help backfire? The worker freed up time to accept extra jobs. Once those jobs came due, a delay at one shop could slow its partners down. When I forced both staffing choices to accept exactly the same orders, the extra worker could no longer make any shop worse off.</p>
+  <h3>What if we measured the whole shift?</h3>
+  <p>I built a second model in which unfinished jobs wait in a queue. In one test with larger orders, the worker helped on one map and hurt on the other in 31 of 36 map pairs at closing. When I averaged the unfinished work across the last eight steps, that happened in none of the 36 pairs.</p>
+  <figure><a href="replay-queue-through-shift.png" target="_blank" rel="noopener"><img loading="lazy" src="replay-queue-through-shift.png" alt="In panel A the red and green lines finish on opposite sides of zero. In panel B both finish below zero."></a>
+  <figcaption>Above zero means more work left with the worker. Below zero means less. In A the two groups received equal work on average. In B the group sending orders was busier. Select the plot to enlarge it.</figcaption></figure>
+  <h3>Does this happen outside the simulation?</h3>
+  <p>I checked records from an IT help desk. On April 27 the help desk reached 5 p.m. with 11 fewer unresolved tickets than a week earlier. But from 9 a.m. to 5 p.m. it averaged nearly 24 more. The two measures disagreed on the busier day in 2 of 30 comparisons.</p>
+  <p>The records also showed which teams passed tickets to each other. I used those routes and ticket counts to simulate adding a worker. The records alone can’t tell us what hiring someone would have done.</p>
+  <h3>Would the difference matter?</h3>
+  <p>In 10 of 752 comparisons based on recorded exchanges, changing partners switched the effect from helpful to harmful or vice versa. All ten involved the same team in March. They held up on fresh runs, but the differences were tiny.</p>
+  <p>I counted a switch as practically important only if the effect on each map exceeded 1% of a team’s typical capacity for one step, in opposite directions. None did. One worker could only redirect a small amount of extra work across a network of more than 60 teams.</p>
+  <figure><a href="replay-observed-intake.png" target="_blank" rel="noopener"><img loading="lazy" src="replay-observed-intake.png" alt="One team took over half the tickets. Team 72’s simulated effects changed sign but stayed close to zero."></a>
+  <figcaption>A shows how unevenly tickets arrived. B shows two estimates for Team 72, using ticket counts and tickets per assignee. The dots cross zero after the swap but stay well inside the dashed limits.</figcaption></figure>
+  <h3>So could I stop early?</h3>
+  <p>For this experiment, I’d finish the runs. The first eight steps can look identical even when the endings disagree. For the same number of simulated shop updates, I could finish fewer runs or start more and finish only some.</p>
+  <p>At one budget, full runs settled 165 of 180 decisions correctly. The best shortcut settled 161. The rest were uncertain. Full runs came out ahead at all four budgets I tested.</p>
   <h3>Paper</h3>
   <p>Same Help, Opposite Outcomes · Chandan N. · Working manuscript</p>
   <div class="papers"><a href="../ELSEWHERE-paper.pdf" target="_blank" rel="noopener">Full paper (PDF)</a><a href="../ELSEWHERE-brief.pdf" target="_blank" rel="noopener">One-page overview (PDF)</a></div>
@@ -460,6 +507,9 @@ function count(flags) {
   return flags.filter(Boolean).length;
 }
 
+const openingText = partnerReplay ?
+  "An extra worker helps Shop 01 catch up. Now the print shops can take more orders. Will they still be ahead when those jobs come due?" : $(".intro").textContent;
+
 function update() {
   const active = timer !== null;
   const ended = current === data.steps;
@@ -467,17 +517,24 @@ function update() {
     current === data.deadline ? "Deadline checkpoint" : current > data.orders[1].length ? "Waiting for orders to come due" : current > 0 ? "Shops take orders" : "Before opening";
   if ($("#scene").textContent !== phase) $("#scene").textContent = phase;
   const [normal, extra] = data.orders.map(rows => rows.slice(0, current).flat().filter(x => x >= 0).length);
-  const change = scene => {
-    const [usual, helped] = states(scene, current).map(count);
+  const change = (scene, step = current) => {
+    const [usual, helped] = states(scene, step).map(count);
     return usual === helped ? "no change" : Math.abs(usual-helped) + (helped < usual ? " fewer behind" : " more behind");
   };
+  const names = partnerReplay ? ["Quieter partners","Busier partners"] : ["Mostly local","Across groups"];
+  const early = change(data.scenes[0],data.deadline);
   $("#story").textContent = ended ?
-    (partnerReplay ? "Quieter partners" : "Mostly local links") + " — " + change(data.scenes[0]) +
-    ". " + (partnerReplay ? "Busier partners" : "Across groups") + " — " + change(data.scenes[1]) + ". See Research for the averages." :
-    current > data.deadline ? "Booked orders now add work. A shop under pressure can slow down its partners on the next step. Watch the change in each map." :
-    current === data.deadline ? "Both maps still match. The shops booked " + normal + " orders with usual staffing and " + extra + " with help. That extra work comes due next." :
-    current ? "Orders booked on each map · Usual staff " + normal + " · Extra worker " + extra + ". Moving parcels show bookings with help." :
-    "Compare the counts under each map. A shop falls behind when it has more work than it can finish. Fewer behind is better.";
+    "At step 8, both maps showed " + early + " with help. At closing? " + names[0] + " — " + change(data.scenes[0]) + ". " +
+    names[1] + " — " + change(data.scenes[1]) + ". Stopping at step 8 would have given the wrong answer on one map." :
+    current > data.deadline ? "The orders are due. Watch which shops fall behind as delays spread along the dotted lines." :
+    current === data.deadline ? "With help, both maps show " + early + ". But the shops accepted " + extra + " orders instead of " + normal + ". Those jobs are due next." :
+    current ? "Orders accepted on each map so far — " + normal + " with usual staff, " + extra + " with help. Fewer shops behind is better." :
+    "Watch one recorded simulation. On each map, compare the shops behind with and without the worker. Fewer is better.";
+  $("#question").textContent = ended ? "Same beginning. Opposite endings." : "Can we trust the result halfway through a shift?";
+  if (current) $(".intro").textContent = partnerReplay ?
+    "Both maps start with the same 16 shops. After step 8, Shop 01 partners with quieter shops on one map and busier shops on the other. Each shop keeps the same number of links." :
+    "After step 8, two links cross between groups on one map. On the other, all 32 do.";
+  else $(".intro").textContent = openingText;
   $("#tick").textContent = "Step " + current + " of " + data.steps;
   $("#play").textContent = active ? "Pause" : ended ? "Play again" :
     current >= data.deadline ? "Watch the ending" : current > 0 ? "Resume shift" : "Open the shops";
@@ -492,7 +549,7 @@ function update() {
   document.querySelectorAll("[data-guess]").forEach(button => {
     button.setAttribute("aria-pressed", String(button.dataset.guess === prediction));
   });
-  boards.forEach(({root, scene, canvas}) => {
+  boards.forEach(({root, scene, canvas}, i) => {
     const [usual, aided] = states(scene, current).map(count);
     const difference = aided - usual;
     root.querySelector(".links").textContent = current > data.deadline ?
@@ -503,6 +560,12 @@ function update() {
     delta.classList.toggle("good", difference < 0);
     delta.classList.toggle("bad", difference > 0);
     delta.querySelector("strong").textContent = difference > 0 ? "+" + difference : String(difference).replace("-", "−");
+    const cells = $("#comparison").tBodies[0].rows[i].cells;
+    cells[0].textContent = names[i];
+    cells[1].textContent = usual;
+    cells[2].textContent = aided;
+    cells[3].textContent = delta.querySelector("strong").textContent;
+    cells[3].className = difference < 0 ? "good" : difference > 0 ? "bad" : "";
     delta.setAttribute("aria-label", Math.abs(difference) + (difference < 0 ? " fewer" : " more") + " shops behind with the worker");
     canvas.setAttribute("aria-label", scene.label + ". " + usual + " behind with usual staff, " + aided + " with the worker.");
   });
@@ -600,8 +663,6 @@ function init() {
   if (partnerReplay) {
     document.title = "ELSEWHERE Night Shift — Partner Swap";
     $(".subtitle").textContent = "Night Shift · Partner Swap";
-    $(".intro").textContent = "Does adding a worker at Shop 01 help the whole network? Both maps start with the same 16 shops. " +
-      "After step 8, only the partners differ.";
     $("#local-title").textContent = "Shop 01 with quieter partners";
     $("#cross-title").textContent = "Shop 01 with busier partners";
     $("#busy-key").hidden = false;
@@ -645,6 +706,9 @@ tabs.forEach((tab,i) => {
 $("#design").textContent = partnerReplay ?
   "We replayed each shift with and without the worker. After step 8, we changed who worked with whom. Each shop kept the same number of partners." :
   "We replayed each shift with and without the worker. After step 8, two links crossed between groups on one map and all 32 crossed on the other.";
+$("#example").textContent = partnerReplay ?
+  "At step 8, the worker cut the number behind from 10 to 6 on both maps. At closing, the count rose from 9 to 11 with quieter partners and fell from 10 to 8 with busier partners." :
+  "At step 8, the worker cut the number behind from 15 to 14 on both maps. At closing, the count fell from 8 to 6 with mostly local links and rose from 5 to 8 when all links crossed groups.";
 $("#source-run").href = partnerReplay ? "placement-results.json" : "topology-results.json";
 data.scenes.forEach((scene,i) => {
   const row = document.createElement("div");
@@ -658,7 +722,7 @@ data.scenes.forEach((scene,i) => {
   $("#means").append(row);
 });
 $("#interpretation").textContent = partnerReplay ?
-  "The worker helped on average with busier partners. With quieter partners, slightly more shops fell behind." :
+  "Why might busier partners look better? A shop that’s already behind can’t be counted twice. A quieter shop can newly fall behind. That’s one possible explanation for these counts." :
   "The worker helped on average when most links stayed local. When all links crossed between groups, more shops fell behind.";
 $("#paper-preview").addEventListener("toggle", e => {
   const frame = e.target.querySelector("iframe");
