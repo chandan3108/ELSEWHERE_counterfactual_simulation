@@ -1,6 +1,6 @@
 # ELSEWHERE
 
-[Read the paper](ELSEWHERE-paper.pdf) · [One-page overview](ELSEWHERE-brief.pdf) · [Code and data guide](experiment/README.md)
+**[Play Night Shift](https://chandan3108.github.io/ELSEWHERE_counterfactual_research/experiment/PLAY-PARTNERS.html)** · [Read the paper](ELSEWHERE-paper.pdf) · [One-page overview](ELSEWHERE-brief.pdf) · [Code and data guide](experiment/README.md)
 
 **How soon can you tell whether an extra worker helped?**
 
@@ -25,9 +25,11 @@ I picked this shift to illustrate the question. The paper reports what happened 
 
 ## Try the replay
 
-[Download the repository](https://github.com/chandan3108/ELSEWHERE_counterfactual_research/archive/refs/heads/main.zip), extract it and open [PLAY-PARTNERS.html](experiment/PLAY-PARTNERS.html) in a browser. No server or installation is needed.
+[Play the partner swap](https://chandan3108.github.io/ELSEWHERE_counterfactual_research/experiment/PLAY-PARTNERS.html) in your browser. No download or account needed.
 
 Press **Open the shops**. At step 8, guess whether the worker will still help at closing. Press **Watch the ending** and compare the two staffing counts **within each map**. Fewer shops behind is better. Restart repeats the same shift.
+
+[Try the second replay](https://chandan3108.github.io/ELSEWHERE_counterfactual_research/experiment/PLAY-NETWORKS.html) to see what happens when the number of connections changes.
 
 ## Find your way around
 
@@ -39,6 +41,7 @@ Press **Open the shops**. At step 8, guess whether the worker will still help at
 | [experiment/paper/](experiment/paper/) | LaTeX sources, bibliography and figure builder. |
 | [experiment/paper/figures/](experiment/paper/figures/) | The figures and replay captures used in the paper. |
 | [requirements.txt](requirements.txt) | Python packages for analysis and plotting. |
+| [index.html](index.html) and `.nojekyll` | Open the demo at the site root and serve the files directly on GitHub Pages. |
 | [.gitignore](.gitignore) | Keeps local builds, caches and raw downloads out of Git. |
 
 ## Check the results

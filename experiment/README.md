@@ -2,7 +2,7 @@
 
 [Paper](../ELSEWHERE-paper.pdf) · [Overview](../ELSEWHERE-brief.pdf) · [Repository home](../README.md)
 
-Start with [PLAY-PARTNERS.html](PLAY-PARTNERS.html). The HTML replays run locally and include the data for their selected shifts. They illustrate the first model. The queue and service-log experiments use Python.
+Start with [the live partner swap](https://chandan3108.github.io/ELSEWHERE_counterfactual_research/experiment/PLAY-PARTNERS.html). The HTML replays run locally and include the data for their selected shifts. They illustrate the first model. The queue and service-log experiments use Python.
 
 Run commands from this directory after installing the [dependencies](../requirements.txt). The scripts read their inputs beside the code and replace generated files when rerun. Use a separate checkout to keep the saved runs intact.
 
