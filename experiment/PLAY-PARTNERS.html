@@ -89,6 +89,28 @@ select { margin-left: 6px; padding: 5px 8px; }
   .inspector, .readout { grid-template-columns: 1fr; }
   .guess button { padding-inline: 8px; }
 }
+[role=tablist] { display:flex; gap:4px; margin-left:auto }
+[role=tab] { background:transparent; border-color:transparent; color:var(--sub); font-size:.96rem }
+[role=tab][aria-selected=true] { border-bottom:3px solid var(--gold); color:var(--gold) }
+@media(max-width:960px){ [role=tablist]{margin-left:0} }
+header { padding-bottom:4px }
+.intro { margin-top:13px; color:var(--ink) }
+#research { max-width:850px; margin:24px auto; color:var(--sub); font-size:1.02rem; line-height:1.6 }
+#research h2 { color:var(--ink); font-size:clamp(1.3rem,3vw,1.8rem); line-height:1.25; margin-bottom:10px }
+#research h3 { margin:24px 0 8px; border-top:1px solid var(--border); padding-top:16px; color:var(--gold); font:700 1rem var(--mono) }
+#research p + p { margin-top:10px }
+#research a { color:var(--ink); text-underline-offset:3px }
+#research .papers { display:flex; gap:12px 24px; flex-wrap:wrap; margin-top:15px }
+#research .papers a:first-child { color:var(--gold); font-weight:700 }
+#means { margin:12px 0; background:var(--panel); padding:0 16px }
+#means div { display:flex; justify-content:space-between; flex-wrap:wrap; gap:2px 16px; padding:12px 0 }
+#means div + div { border-top:1px solid var(--border) }
+#means dt { color:var(--ink) }
+#means dd { margin:0; font-weight:700; font-variant-numeric:tabular-nums }
+#research iframe { width:100%; height:70vh; border:1px solid var(--border); margin-top:12px }
+#research summary { cursor:pointer; color:var(--ink); margin-top:14px }
+.score span,.key,.field-link {font-size:.84rem}
+@media(max-width:420px){.score > div{padding:8px 6px}.score strong{font-size:.95rem}}
 </style>
 </head>
 <body>
@@ -98,9 +120,14 @@ select { margin-left: 6px; padding: 5px 8px; }
     <h1 class="sr-only">ELSEWHERE Night Shift</h1>
     <canvas class="mark" id="logo" width="110" height="14" aria-hidden="true"></canvas>
     <span class="subtitle" aria-hidden="true">Night Shift</span>
+    <div role="tablist" aria-label="Night Shift">
+      <button role="tab" id="demo-tab" aria-selected="true" aria-controls="demo">Demo</button>
+      <button role="tab" id="research-tab" aria-selected="false" aria-controls="research" tabindex="-1">Research</button>
+    </div>
   </div>
-  <p class="intro">Two versions of the same 16 shops. Each map compares usual staffing with an extra worker at Shop 01. After step 8, the number of links between groups differs.</p>
 </header>
+<div role="tabpanel" id="demo" aria-labelledby="demo-tab">
+  <p class="intro">Does adding a worker at Shop 01 help all 16 shops? After step 8, one map has many more links between groups.</p>
 <section class="command" aria-label="Shift controls">
   <div class="phase"><strong id="scene" aria-live="polite">Before opening</strong><span id="tick">Step 0 of 14</span></div>
   <div class="track" id="track" aria-hidden="true"></div>
@@ -139,15 +166,15 @@ select { margin-left: 6px; padding: 5px 8px; }
 </div>
 <div class="readout">
   <div class="key" aria-label="Map legend">
-    <span><b class="good">−</b> Delay prevented</span>
-    <span><b class="bad">+</b> Delay added</span>
+    <span><b class="good">−</b> Caught up with help</span>
+    <span><b class="bad">+</b> Behind only with help</span>
     <span><b class="both">!</b> Behind either way</span>
     <span><b style="color:var(--gold)">◆</b> Extra worker</span>
     <span id="busy-key" hidden><b style="color:#bdb6ff">■</b> Busier after the deadline</span>
   </div>
   <div class="replay-links">
     <a class="field-link" id="other-replay" href="PLAY-PARTNERS.html">Play the partner swap ↗</a>
-    <a class="field-link" href="../ELSEWHERE-paper.pdf">Read the study ↗</a>
+    <a class="field-link" id="see-results" href="#research">Results, sources and paper</a>
   </div>
 </div>
 <section class="result" id="result" hidden>
@@ -159,6 +186,31 @@ select { margin-left: 6px; padding: 5px 8px; }
   <label for="shop">Inspect a shop <select id="shop"></select></label>
   <p id="shop-detail" aria-live="polite"></p>
 </section>
+</div>
+<article role="tabpanel" id="research" aria-labelledby="research-tab" tabindex="0" hidden>
+  <h2>Does the extra worker still help at closing?</h2>
+  <p>Shop 01 can catch up sooner with help. That gives the shops time to accept more orders. When those orders come due, delays can spread to partners.</p>
+  <p id="design"></p>
+  <h3>Results across 32,768 paired shifts per map</h3>
+  <p>The demo shows one shift chosen to make the difference easy to see. These averages show how the worker changed the percentage of shops behind at closing.</p>
+  <dl id="means"></dl>
+  <p id="interpretation"></p>
+  <h3>What the other tests found</h3>
+  <p><strong>Extra orders mattered.</strong> When both staffing choices had to take the same orders, the worker could no longer make a shop fall behind in this model.</p>
+  <p><strong>Timing mattered.</strong> In a second model, unfinished jobs waited in a queue. In one test, 31 of 36 map pairs showed opposite effects at closing. None did when we averaged the backlog over the late shift.</p>
+  <p><strong>How big was the change?</strong> We used real IT ticket counts and handoffs to simulate staffing changes. The effect switched direction in 10 of 752 comparisons based on recorded routes. All ten involved one team in March. None cleared the study’s threshold of 0.01 work units per team in both directions.</p>
+  <p><strong>Could we stop early?</strong> At all four computing budgets, finishing fewer runs gave more correct decisions than starting more runs and choosing which ones to finish.</p>
+  <h3>Paper</h3>
+  <p>Same Help, Opposite Outcomes · Chandan N. · Working manuscript</p>
+  <div class="papers"><a href="../ELSEWHERE-paper.pdf" target="_blank" rel="noopener">Full paper (PDF)</a><a href="../ELSEWHERE-brief.pdf" target="_blank" rel="noopener">One-page overview (PDF)</a></div>
+  <details id="paper-preview"><summary>Read the paper here</summary><iframe title="Same Help, Opposite Outcomes" data-src="../ELSEWHERE-paper.pdf"></iframe></details>
+  <h3>Sources and data</h3>
+  <p><a id="source-run" target="_blank" rel="noopener">Simulation results (JSON)</a> · Saved estimates for the maps in this replay.</p>
+  <p><a href="https://doi.org/10.24432/C57S4H" target="_blank" rel="noopener">UCI incident log</a> · Ticket volumes and transfers between IT support teams.</p>
+  <p><a href="https://doi.org/10.5281/zenodo.15487235" target="_blank" rel="noopener">Textile scheduling data</a> · Processing times used to test a different mix of job sizes.</p>
+  <p><a href="https://github.com/chandan3108/ELSEWHERE_counterfactual_research/tree/main/experiment" target="_blank" rel="noopener">Code, methods and saved results</a> · The paper lists all references.</p>
+  <p><a href="#demo" id="return-demo">Return to the demo</a></p>
+</article>
 </main>
 <script type="application/json" id="data">{"mode":"partners","busyAfterDeadline":[8,10,12,14],"world":916,"seed":127712,"steps":14,"groupSize":8,"deadline":8,"aidShop":0,"referencePairs":32768,"earlyEdges":[[0,2],[0,6],[0,7],[0,8],[1,2],[1,3],[1,7],[1,9],[2,3],[2,4],[3,4],[3,5],[4,5],[4,6],[5,6],[5,7],[6,7],[8,10],[8,14],[8,15],[9,10],[9,11],[9,15],[10,11],[10,12],[11,12],[11,13],[12,13],[12,14],[13,14],[13,15],[14,15]],"orders":[[[-1,9,-1,1,3,-1,4,-1,-1,-1,-1,-1,-1,-1,15,-1],[-1,-1,-1,-1,-1,-1,4,6,-1,-1,-1,12,-1,14,-1,-1],[-1,-1,-1,4,-1,-1,-1,0,-1,-1,-1,13,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,5,-1,-1,-1,-1,-1,-1,-1,13,-1,-1,-1,-1]],[[-1,9,-1,1,3,-1,4,-1,-1,-1,-1,-1,-1,-1,15,-1],[7,-1,-1,-1,-1,-1,4,6,-1,-1,-1,12,-1,14,-1,-1],[-1,-1,-1,4,-1,-1,-1,0,-1,-1,-1,13,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[2,-1,-1,5,-1,-1,-1,-1,-1,-1,-1,13,-1,-1,15,-1]]],"scenes":[{"label":"aid linked to less busy shops","edges":[[0,9],[0,11],[0,13],[0,15],[1,2],[1,3],[1,7],[1,8],[2,3],[2,4],[2,10],[3,4],[3,5],[4,5],[4,6],[5,6],[5,7],[6,7],[6,12],[7,14],[8,10],[8,14],[8,15],[9,10],[9,11],[9,15],[10,12],[11,12],[11,13],[12,14],[13,14],[13,15]],"crossEdges":8,"closing":[0.010221481323242188,0.009433999965928763,0.011008962680555612],"boards":[[[false,false,false,false,false,false,false,false,true,false,false,false,false,false,false,false],[true,false,true,false,false,false,false,false,true,false,false,false,false,false,false,true],[false,true,true,false,false,false,true,false,true,false,true,false,false,false,true,true],[true,false,false,true,true,false,false,true,true,false,false,true,false,false,true,false],[true,true,true,false,false,true,true,false,true,false,true,false,false,false,true,true],[true,false,false,false,true,false,true,true,true,true,false,false,true,false,false,true],[true,false,false,false,true,true,true,false,true,false,false,false,false,false,false,true],[true,false,true,true,true,true,true,true,true,false,false,false,false,false,true,true],[true,true,true,true,true,true,true,true,false,true,false,false,true,false,true,false],[true,true,true,true,true,true,true,true,false,false,false,false,false,false,true,false],[true,true,true,true,true,true,true,true,true,false,false,false,true,false,false,false],[false,true,false,true,true,true,true,true,false,false,true,false,true,false,true,false],[true,true,false,true,true,true,true,true,false,false,false,false,true,false,true,false],[true,true,true,true,true,true,true,false,false,false,false,false,true,false,true,false]],[[false,false,false,false,false,false,false,false,true,false,false,false,false,false,false,false],[false,false,true,false,false,false,false,false,true,false,false,false,false,false,false,true],[false,true,true,false,false,false,true,false,false,false,true,false,false,false,true,true],[false,false,false,true,true,false,false,true,true,false,false,true,false,false,false,false],[false,true,true,false,false,true,true,false,false,false,true,false,false,false,true,true],[false,false,false,false,true,false,false,true,true,true,false,false,true,false,false,false],[false,false,false,false,false,true,true,false,false,false,false,false,false,false,false,true],[false,false,false,true,true,true,false,true,true,false,false,false,false,false,true,false],[false,true,true,true,true,true,true,true,false,false,false,false,false,false,true,false],[false,true,true,true,true,true,true,true,false,false,false,false,false,false,false,false],[false,true,true,true,true,true,true,true,true,false,false,false,true,false,false,false],[false,true,true,true,true,true,true,true,false,false,true,false,true,false,true,true],[false,true,true,true,true,true,true,true,true,false,true,false,true,false,true,true],[false,true,true,true,true,true,true,true,true,false,false,false,true,false,true,true]]]},{"label":"aid linked to busier shops","edges":[[0,8],[0,10],[0,12],[0,14],[1,2],[1,3],[1,7],[1,9],[2,3],[2,4],[2,11],[3,4],[3,5],[4,5],[4,6],[5,6],[5,7],[6,7],[6,13],[7,15],[8,10],[8,14],[8,15],[9,10],[9,11],[9,15],[10,12],[11,12],[11,13],[12,14],[13,14],[13,15]],"crossEdges":8,"closing":[-0.0048503875732421875,-0.005799630051593376,-0.0039011450948909982],"boards":[[[false,false,false,false,false,false,false,false,true,false,false,false,false,false,false,false],[true,false,true,false,false,false,false,false,true,false,false,false,false,false,false,true],[false,true,true,false,false,false,true,false,true,false,true,false,false,false,true,true],[true,false,false,true,true,false,false,true,true,false,false,true,false,false,true,false],[true,true,true,false,false,true,true,false,true,false,true,false,false,false,true,true],[true,false,false,false,true,false,true,true,true,true,false,false,true,false,false,true],[true,false,false,false,true,true,true,false,true,false,false,false,false,false,false,true],[true,false,true,true,true,true,true,true,true,false,false,false,false,false,true,true],[true,true,true,true,true,true,true,true,true,false,false,false,true,false,true,false],[true,true,true,true,true,true,true,false,false,false,false,false,false,false,true,false],[true,true,true,true,true,true,true,true,true,false,false,false,true,false,false,false],[true,true,false,true,true,true,true,true,false,false,true,false,true,false,true,false],[true,true,false,true,true,true,true,true,false,false,true,false,true,false,true,false],[true,true,true,true,true,true,true,false,true,false,false,false,true,false,true,false]],[[false,false,false,false,false,false,false,false,true,false,false,false,false,false,false,false],[false,false,true,false,false,false,false,false,true,false,false,false,false,false,false,true],[false,true,true,false,false,false,true,false,false,false,true,false,false,false,true,true],[false,false,false,true,true,false,false,true,true,false,false,true,false,false,false,false],[false,true,true,false,false,true,true,false,false,false,true,false,false,false,true,true],[false,false,false,false,true,false,false,true,true,true,false,false,true,false,false,false],[false,false,false,false,false,true,true,false,false,false,false,false,false,false,false,true],[false,false,false,true,true,true,false,true,true,false,false,false,false,false,true,false],[false,true,true,true,true,true,true,true,false,false,false,false,false,false,true,false],[false,true,true,true,true,true,true,true,false,false,false,false,false,false,false,false],[false,true,true,true,true,true,true,true,true,false,false,false,false,false,false,false],[false,true,true,true,true,true,true,true,false,false,false,false,false,false,true,true],[false,true,true,true,true,true,true,true,false,false,false,false,false,true,false,true],[false,true,true,true,true,true,true,true,false,false,false,false,false,false,false,true]]]}]}</script>
 <script>
@@ -415,14 +467,17 @@ function update() {
     current === data.deadline ? "Deadline checkpoint" : current > data.orders[1].length ? "Waiting for orders to come due" : current > 0 ? "Shops take orders" : "Before opening";
   if ($("#scene").textContent !== phase) $("#scene").textContent = phase;
   const [normal, extra] = data.orders.map(rows => rows.slice(0, current).flat().filter(x => x >= 0).length);
-  const close = data.scenes.map(scene => states(scene, current).map(count).join(" → "));
+  const change = scene => {
+    const [usual, helped] = states(scene, current).map(count);
+    return usual === helped ? "no change" : Math.abs(usual-helped) + (helped < usual ? " fewer behind" : " more behind");
+  };
   $("#story").textContent = ended ?
-    "Closing · Shops behind (usual → extra worker) · " + (partnerReplay ? "Quieter partners " : "Mostly local ") + close[0] +
-    " · " + (partnerReplay ? "Busier partners " : "Across groups ") + close[1] + ". Scroll down for the averages." :
+    (partnerReplay ? "Quieter partners" : "Mostly local links") + " — " + change(data.scenes[0]) +
+    ". " + (partnerReplay ? "Busier partners" : "Across groups") + " — " + change(data.scenes[1]) + ". See Research for the averages." :
     current > data.deadline ? "Booked orders now add work. A shop under pressure can slow down its partners on the next step. Watch the change in each map." :
     current === data.deadline ? "Both maps still match. The shops booked " + normal + " orders with usual staffing and " + extra + " with help. That extra work comes due next." :
     current ? "Orders booked on each map · Usual staff " + normal + " · Extra worker " + extra + ". Moving parcels show bookings with help." :
-    "Press Open the shops. A shop falls behind when work exceeds capacity. Fewer behind is better. This is one selected simulation.";
+    "Compare the counts under each map. A shop falls behind when it has more work than it can finish. Fewer behind is better.";
   $("#tick").textContent = "Step " + current + " of " + data.steps;
   $("#play").textContent = active ? "Pause" : ended ? "Play again" :
     current >= data.deadline ? "Watch the ending" : current > 0 ? "Resume shift" : "Open the shops";
@@ -530,7 +585,7 @@ function init() {
     if (index >= 0) inspect(index);
   }));
   document.addEventListener("keydown", event => {
-    if (event.altKey || event.metaKey || event.ctrlKey ||
+    if ($("#demo").hidden || event.altKey || event.metaKey || event.ctrlKey ||
         (event.target instanceof Element && event.target.closest("a, button, select, input, textarea"))) return;
     if (event.code === "Space") { event.preventDefault(); play(); }
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
@@ -545,10 +600,10 @@ function init() {
   if (partnerReplay) {
     document.title = "ELSEWHERE Night Shift — Partner Swap";
     $(".subtitle").textContent = "Night Shift · Partner Swap";
-    $(".intro").textContent = "Two versions of the same 16 shops. Each map compares usual staffing with an extra worker at Shop 01. " +
-      "After step 8, only the partners change. Every shop keeps the same number of links.";
-    $("#local-title").textContent = "Worker linked to quieter shops";
-    $("#cross-title").textContent = "Worker linked to busier shops";
+    $(".intro").textContent = "Does adding a worker at Shop 01 help the whole network? Both maps start with the same 16 shops. " +
+      "After step 8, only the partners differ.";
+    $("#local-title").textContent = "Shop 01 with quieter partners";
+    $("#cross-title").textContent = "Shop 01 with busier partners";
     $("#busy-key").hidden = false;
     $("#other-replay").href = "PLAY-NETWORKS.html";
     $("#other-replay").textContent = "Compare link counts ↗";
@@ -562,6 +617,53 @@ function init() {
 }
 
 init();
+
+const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+function selectTab(index) {
+  if (index === 1) stop();
+  tabs.forEach((tab, i) => {
+    tab.setAttribute("aria-selected", String(i === index));
+    tab.tabIndex = i === index ? 0 : -1;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden = i !== index;
+  });
+  tabs[index].focus();
+  update();
+}
+tabs.forEach((tab,i) => {
+  tab.addEventListener("click", () => selectTab(i));
+  tab.addEventListener("keydown", e => {
+    if (!["ArrowRight","ArrowLeft","Home","End"].includes(e.key)) return;
+    e.preventDefault();
+    selectTab(e.key === "Home" ? 0 : e.key === "End" ? 1 : 1-i);
+  });
+});
+["#return-demo","#see-results"].forEach((id,i) => $(id).addEventListener("click",e => {
+  e.preventDefault();
+  selectTab(i);
+  window.scrollTo(0,0);
+}));
+$("#design").textContent = partnerReplay ?
+  "We replayed each shift with and without the worker. After step 8, we changed who worked with whom. Each shop kept the same number of partners." :
+  "We replayed each shift with and without the worker. After step 8, two links crossed between groups on one map and all 32 crossed on the other.";
+$("#source-run").href = partnerReplay ? "placement-results.json" : "topology-results.json";
+data.scenes.forEach((scene,i) => {
+  const row = document.createElement("div");
+  const label = document.createElement("dt");
+  label.textContent = $(i ? "#cross-title" : "#local-title").textContent;
+  const value = document.createElement("dd");
+  const diff = scene.closing[0];
+  value.textContent = (100*Math.abs(diff)).toFixed(2) + " percentage points " + (diff < 0 ? "lower" : "higher");
+  value.style.color = diff < 0 ? "var(--mint)" : "var(--rose)";
+  row.append(label,value);
+  $("#means").append(row);
+});
+$("#interpretation").textContent = partnerReplay ?
+  "The worker helped on average with busier partners. With quieter partners, slightly more shops fell behind." :
+  "The worker helped on average when most links stayed local. When all links crossed between groups, more shops fell behind.";
+$("#paper-preview").addEventListener("toggle", e => {
+  const frame = e.target.querySelector("iframe");
+  if (e.target.open && !frame.hasAttribute("src")) frame.src = frame.dataset.src;
+});
 </script>
 </body>
 </html>
