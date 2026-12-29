@@ -1,0 +1,53 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\XeTeXrevision
+\IfFileExists{/System/Library/Fonts/Supplemental/Times New Roman.ttf}{
+  % Provide the IEEE text family in XeTeX when TU Times metrics are absent.
+  \DeclareFontFamily{TU}{ptm}{}
+  \DeclareFontShape{TU}{ptm}{m}{n}{<-> "TimesNewRomanPSMT"}{}
+  \DeclareFontShape{TU}{ptm}{b}{n}{<-> "TimesNewRomanPS-BoldMT"}{}
+  \DeclareFontShape{TU}{ptm}{bx}{n}{<-> ssub * ptm/b/n}{}
+  \DeclareFontShape{TU}{ptm}{m}{it}{<-> "TimesNewRomanPS-ItalicMT"}{}
+  \DeclareFontShape{TU}{ptm}{b}{it}{<-> "TimesNewRomanPS-BoldItalicMT"}{}
+  \DeclareFontShape{TU}{ptm}{m}{sc}{<-> "TimesNewRomanPSMT:+smcp"}{}
+}{}
+\fi
+\renewcommand{\rmdefault}{ptm}
+\usepackage[margin=21mm]{geometry}
+\usepackage{graphicx,xcolor,booktabs}
+\usepackage[colorlinks=true,urlcolor=teal]{hyperref}
+\definecolor{teal}{HTML}{00635F}
+\definecolor{navy}{HTML}{162F45}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\topic}[1]{\par\vspace{5pt}{\large\color{teal}\bfseries #1}\par}
+\begin{document}
+{\small\bfseries\color{teal} ELSEWHERE \quad / \quad INDEPENDENT RESEARCH \hfill Chandan N. \enspace $\cdot$ \enspace PES University}
+
+{\color{navy}\LARGE\bfseries When can we trust an early result?}
+
+A train simulation let me replay a trip under two choices. If one looked better halfway through, could I stop there? I moved to print shops because I could track the promises they made while they were getting ahead.
+
+\topic{A shift that looked settled at step eight}
+Both maps show the same 16 shops with and without an extra worker. At step eight, the worker cuts the number behind from ten to six. The shops also accept 17 orders instead of 14. Only the partners change between maps when those orders come due.
+
+\begin{center}
+\includegraphics[width=.86\linewidth]{figures/partner-replay-closing.png}\\[-1pt]
+{\small\itshape A selected closing replay. With help, shops behind rise from 9 to 11 on the left and fall from 10 to 8 on the right.}
+\end{center}
+
+\topic{What changed my mind}
+\textbf{The extra orders mattered.} I replayed the same random events and kept each shop's link counts fixed. When both staffing choices had the same booked orders, the extra worker could no longer increase overload under the model's rules.
+
+\textbf{The time window mattered.} I built a second model where unfinished work waits for service. In one large-order setting, the staffing effect switched direction across 31 of 36 map pairs at closing. None switched when I averaged backlog over the late shift.
+
+\textbf{The size of the effect mattered most.} I reconstructed routing patterns and relative incoming workloads from a \href{https://doi.org/10.24432/C57S4H}{public IT service log}. Ten of 752 comparisons based on recorded exchanges reversed sign. All ten involved the same sending team in March. They repeated on fresh draws. None cleared the study's practical margin of 0.01 work units per team in both directions. Staffing changes were simulated.
+
+\textbf{Why so small?} Each extra order travels once in the queue model. A swap can only move the extra work routed through the changed links. Averaged across 62 or 65 teams, even the upper bound for those recorded exchanges was below the swing required to cross both margins.
+
+\topic{Would I stop early?}
+For the original closing decision, I would finish the runs. At 293,888 simulated shop updates, complete runs settled 165 of 180 decisions correctly. The best selective method settled 161. The remaining decisions were unresolved. Full runs led at all four tested budgets.
+
+\vfill
+{\small\color{navy}\hrule\vspace{4pt}In the research folder, open \textbf{PLAY-PARTNERS.html} for the replay. See Sections VI--VII of the working paper for the service data and Sections VIII--X for the cost comparison.}
+\end{document}

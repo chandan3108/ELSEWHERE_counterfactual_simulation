@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ELSEWHERE — One extra worker</title>
+<style>
+:root {
+  color-scheme:light;
+  --paper:#f8f5ea;--card:#fffaf0;--ink:#252d27;--green:#254b3b;--muted:#50584d;
+  --edge:#bfbca8;--road:#dadac8;--red:#a64031;--blue:#265d86;--yellow:#e5b654;
+  --sans:"Avenir Next",Avenir,system-ui,sans-serif;
+  --label:"Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;
+}
+* {box-sizing:border-box}
+body {margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 var(--sans)}
+[hidden] {display:none!important}
+a {color:var(--green);text-underline-offset:.2em}
+button,select {font:inherit}
+button {cursor:pointer}
+button:focus-visible,select:focus-visible,a:focus-visible {outline:3px solid #29658a;outline-offset:4px}
+button:disabled {opacity:.55;cursor:default}
+p,h1,h2,h3 {margin:0}
+.wrap {width:min(1240px,calc(100% - 48px));margin-inline:auto}
+header {border-bottom:1px solid var(--edge);background:#efeddf}
+header .wrap {display:flex;min-height:51px;align-items:center;justify-content:space-between;gap:8px}
+.brand {display:inline-flex;align-items:center;gap:10px;font:850 17px/1 var(--label);letter-spacing:.13em}
+.brand::before {content:"";width:16px;height:18px;background:var(--green);box-shadow:inset -5px 0 #b8bf9c}
+header a {font-weight:650;font-size:13px}
+.hero {padding:18px 0 13px}
+h1 {font:810 clamp(40px,5.2vw,65px)/1.01 var(--label);letter-spacing:-.034em}
+.hero p {max-width:720px;font-size:15px;margin-top:4px;color:var(--muted)}
+.flow {display:flex;align-items:stretch;border-block:1px solid var(--edge);margin-bottom:10px}
+.flow-item {flex:1;min-width:0;border-right:1px solid var(--edge);padding:5px 10px;color:var(--muted);text-align:center;font-weight:670}
+.flow-item:first-child {border-left:1px solid var(--edge)}
+.flow-item[aria-current="step"] {background:var(--green);color:white}
+.controls {display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:50px;margin-bottom:11px}
+.controls-text {flex:1;min-width:170px}
+.controls-text strong {display:block;font-size:15px;line-height:1.3}
+.controls-text p {font-size:13px;color:var(--muted);margin-top:2px}
+.primary,.secondary {border:1px solid var(--green);border-radius:3px;padding:7px 13px;min-height:39px;font-weight:700;white-space:nowrap}
+.primary {color:white;background:var(--green)}
+.primary:hover {background:#193a2e}
+.secondary {color:var(--green);background:var(--card)}
+.secondary:hover {background:#e5eedf}
+.decision {background:#f6e6be;border:1px solid #b8995d;border-left:5px solid #a77332;margin:3px 0 12px;padding:10px 13px;display:flex;gap:10px 20px;align-items:center;flex-wrap:wrap}
+.decision h2 {font:800 23px/1.15 var(--label)}
+.decision p {font-size:13px;color:#4c4837;margin-top:3px}
+.decision > div:first-child {flex:1;min-width:160px}
+.decision-actions {display:flex;gap:7px;flex-wrap:wrap}
+.board-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.board {min-width:0;background:#e9ead8;border:1px solid #aaa98f;border-radius:4px;overflow:hidden}
+.board-header {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;min-height:52px;gap:5px 10px;padding:7px 12px;background:var(--card);border-bottom:1px solid #b1b09a}
+.board h2 {font:810 21px/1.1 var(--label);letter-spacing:-.015em}
+.board-header p {font-size:11px;color:var(--muted);font-weight:650}
+.tally {font:800 21px/1.1 var(--label);color:#6d3327;white-space:nowrap}
+canvas {width:100%;height:315px;display:block;cursor:crosshair}
+.event {padding:7px 12px;background:#fefbef;border-top:1px solid #b1b09a;font-size:12px;min-height:32px}
+.legend {display:flex;gap:8px 17px;flex-wrap:wrap;margin:8px 0 7px;color:var(--muted);font-size:12px}
+.legend span {display:inline-flex;align-items:center;gap:6px}
+.mark {width:10px;height:10px;display:inline-block;border:1px solid transparent;border-radius:2px}
+.mark.behind {background:var(--red)}
+.mark.packet {background:var(--blue)}
+.mark.worker {background:var(--yellow);border-color:#755520;border-radius:50%}
+.inspection {display:grid;grid-template-columns:minmax(150px,.65fr) 1fr 1fr;gap:7px 15px;align-items:center;border-block:1px solid var(--edge);padding:9px 0;font-size:12px}
+.inspection label {font-weight:700}
+.inspection select {background:var(--card);color:var(--ink);border:1px solid var(--edge);border-radius:2px;padding:4px 7px;margin:0 0 0 5px}
+.inspection p {color:var(--muted)}
+.inspection p strong {color:var(--ink);font-weight:760}
+.outcome {background:#e9ecda;border:1px solid #9fae95;margin:12px 0 0;padding:12px 14px;display:grid;grid-template-columns:1fr auto;align-items:start;gap:11px 16px}
+.outcome h2 {font:790 27px/1.15 var(--label)}
+.outcome p {margin-top:4px}
+.outcome .compare {font-size:13px;color:var(--muted)}
+.research {margin:16px 0 28px}
+summary {cursor:pointer;font-weight:720;color:var(--green)}
+.research p {margin-top:7px;max-width:720px}
+@media(max-width:840px) {
+  .wrap {width:calc(100% - 34px)}
+  canvas {height:294px}
+}
+@media(max-width:645px) {
+  .wrap {width:calc(100% - 22px)}
+  .hero {padding-top:13px}
+  .board-grid {grid-template-columns:1fr;gap:9px}
+  canvas {height:285px}
+  .board-header {min-height:47px}
+  .inspection {grid-template-columns:1fr 1fr}
+  .inspection label {grid-column:1/-1}
+  .outcome {grid-template-columns:1fr}
+  .decision {gap:8px}
+  .outcome .primary,.decision .primary,.decision .secondary {min-height:40px}
+}
+@media(prefers-reduced-motion:reduce) {html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="brand">ELSEWHERE</span>
+  <a href="#research">Why run the same shift twice?</a>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <h1>One extra worker</h1>
+    <p>Run the same print-shop district twice. Shop 01 gets an extra worker on the right. Can you end the shift with fewer shops falling behind?</p>
+  </section>
+
+  <div class="flow" aria-label="Shift progress">
+    <div class="flow-item" id="phase-open" aria-current="step">Shops open</div>
+    <div class="flow-item" id="phase-due">Orders come due</div>
+    <div class="flow-item" id="phase-close">Shops close</div>
+  </div>
+  <div class="controls">
+    <div class="controls-text" aria-live="polite">
+      <strong id="scene-title">Give Shop 01 a hand</strong>
+      <p id="scene-detail">Watch the shops send jobs to each other. Every job they accept needs staff time later.</p>
+    </div>
+    <button class="primary" type="button" id="play">Open the shops</button>
+    <button class="secondary" type="button" id="step" hidden>Next moment</button>
+    <button class="secondary" type="button" id="reset" hidden>Reset shift</button>
+  </div>
+  <section class="decision" id="decision" aria-labelledby="decision-title" hidden>
+    <div>
+      <h2 id="decision-title">The jobs are due. Keep the extra worker?</h2>
+      <p>The jobs already accepted still need to be printed.</p>
+    </div>
+    <div class="decision-actions">
+      <button class="secondary" type="button" id="send">Send them home</button>
+      <button class="primary" type="button" id="keep">Keep them on</button>
+    </div>
+  </section>
+
+  <div class="board-grid">
+    <section class="board" aria-labelledby="normal-title">
+      <div class="board-header">
+        <div><h2 id="normal-title">Usual staff</h2><p>Shop 01 has its regular crew</p></div>
+        <div class="tally" id="tally-normal">Ready to open</div>
+      </div>
+      <canvas id="normal-map" role="img" aria-label="Usual staff, shops ready to open"></canvas>
+      <p class="event" id="event-normal">Watch jobs travel between shops.</p>
+    </section>
+    <section class="board" aria-labelledby="extra-title">
+      <div class="board-header">
+        <div><h2 id="extra-title">Extra worker at Shop 01</h2><p id="worker-status">On duty at opening</p></div>
+        <div class="tally" id="tally-extra">Ready to open</div>
+      </div>
+      <canvas id="extra-map" role="img" aria-label="Extra worker at Shop 01, shops ready to open"></canvas>
+      <p class="event" id="event-extra">The gold marker follows the extra worker.</p>
+    </section>
+  </div>
+  <p class="legend"><span><i class="mark packet"></i>Job moving between shops</span>
+    <span><i class="mark behind"></i>More work than staff time</span>
+    <span><i class="mark worker"></i>Extra worker</span><span>Small numbers show jobs each shop accepted.</span>
+  </p>
+  <div class="inspection">
+    <label for="shop">Inspect
+      <select id="shop"></select>
+    </label>
+    <p><strong>Usual staff</strong> <span id="detail-normal">Opens when you start the shift.</span></p>
+    <p><strong>Extra worker</strong> <span id="detail-extra">Opens when you start the shift.</span></p>
+  </div>
+  <section class="outcome" id="outcome" aria-labelledby="outcome-title" hidden>
+    <div>
+      <h2 id="outcome-title"></h2>
+      <p id="outcome-detail"></p>
+      <p id="other-ending" class="compare" hidden></p>
+    </div>
+    <button class="primary" type="button" id="try-other"></button>
+  </section>
+
+  <details class="research" id="research">
+    <summary>What ELSEWHERE studies</summary>
+    <p>We replay the same situation with one change to see what that decision caused. Here we can follow the same shift with regular staff, an extra worker who leaves, or one who stays.</p>
+    <p>The research question is whether seeing only the early part of a simulation is enough to tell how a decision will turn out. This is one example shift. The study compares both endings across <span id="reference-pairs"></span> matched shifts.</p>
+    <p><a href="ELSEWHERE-budget.html">See the study results and computing costs</a></p>
+  </details>
+</main>
+<script id="shift-data" type="application/json">{{ELSEWHERE_SHIFT_DATA}}</script>
+<script>
+"use strict";
+
+const trace=JSON.parse(document.querySelector("#shift-data").textContent);
+const $=(selector)=>document.querySelector(selector);
+const worlds=["normal","extra"];
+const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+const game={status:"ready",step:-1,choice:null,progress:0,shop:0,animation:null,started:0,seen:new Set()};
+const ink="#282e27";
+const red="#a64031";
+const blue="#265d86";
+const gold="#e5b654";
+const last=trace.steps-1;
+const shopImage=new Image();
+shopImage.addEventListener("load",()=>renderBoards());
+shopImage.src="data:image/webp;base64,{{ELSEWHERE_SHOP_SPRITE}}";
+
+function shopName(index) {
+  return "Shop "+String(index+1).padStart(2,"0");
+}
+
+function activeWorld(world) {
+  return trace[world==="normal"?"normal":game.choice||"leaves"];
+}
+
+function setupCanvas(canvas) {
+  const width=canvas.clientWidth;
+  const height=canvas.clientHeight;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const pixels=[Math.round(width*dpr),Math.round(height*dpr)];
+  if(canvas.width!==pixels[0]||canvas.height!==pixels[1]){
+    canvas.width=pixels[0];
+    canvas.height=pixels[1];
+  }
+  const ctx=canvas.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,width,height);
+  return {ctx,width,height};
+}
+
+function positions(width,height) {
+  const pad=Math.max(32,width*.1);
+  const horizontal=(width-2*pad)/3;
+  const vertical=(height-79)/3;
+  return Array.from({length:trace.shops},(_,shop)=>{
+    const local=shop%8;
+    const district=shop<8?0:2;
+    return [pad+horizontal*(district+local%2),39+vertical*Math.floor(local/2)];
+  });
+}
+
+function stroke(ctx,points,color,width=1) {
+  ctx.strokeStyle=color;
+  ctx.lineWidth=width;
+  ctx.beginPath();
+  points.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));
+  ctx.stroke();
+}
+
+function text(ctx,value,x,y,style,color) {
+  ctx.font=style;
+  ctx.textAlign="center";
+  ctx.fillStyle=color;
+  ctx.fillText(value,x,y);
+}
+
+function drawStreets(ctx,width,height,shops) {
+  ctx.fillStyle="#edefdf";
+  ctx.fillRect(0,0,width,height);
+  for(let y=14;y<height;y+=22) {
+    for(let x=12;x<width;x+=22) {
+      ctx.fillStyle="#d9dcc6";
+      ctx.fillRect(x,y,1,1);
+    }
+  }
+  for(let row=0;row<4;row++) {
+    const y=shops[row*2][1]+17;
+    stroke(ctx,[[8,y],[width-8,y]],"#dbdecd",11);
+    stroke(ctx,[[8,y],[width-8,y]],"#fcfcf1",1);
+  }
+  for(const x of [(shops[0][0]+shops[1][0])/2,width/2,(shops[8][0]+shops[9][0])/2]) {
+    stroke(ctx,[[x,12],[x,height-15]],"#dbdecd",11);
+    stroke(ctx,[[x,12],[x,height-15]],"#fcfcf1",1);
+  }
+}
+
+function drawShop(ctx,x,y,width,frame,index,worker) {
+  const behind=frame?.behind[index];
+  const jobs=frame?.jobs[index]||0;
+  const active=game.shop===index;
+  if(active||behind) {
+    ctx.fillStyle=behind?"#efcdbb":"#d2dfc5";
+    ctx.fillRect(x-width/2-3,y-23,width+6,47);
+  }
+  if(shopImage.complete&&shopImage.naturalWidth) {
+    const height=width*shopImage.naturalHeight/shopImage.naturalWidth;
+    ctx.drawImage(shopImage,x-width/2,y+15-height,width,height);
+  } else {
+    ctx.fillStyle="#ddd2ae";
+    ctx.fillRect(x-15,y-19,30,32);
+    ctx.fillStyle="#38564b";
+    ctx.fillRect(x-17,y-22,34,10);
+    ctx.fillStyle="#b4825c";
+    ctx.fillRect(x-7,y-4,14,17);
+  }
+  if(frame) {
+    ctx.fillStyle="#e3e5d8";
+    ctx.fillRect(x-14,y+17,28,3);
+    const load=Math.min(1,frame.percent[index]/100);
+    ctx.fillStyle=behind?red:"#527c57";
+    ctx.fillRect(x-14,y+17,28*load,3);
+  }
+  text(ctx,String(index+1).padStart(2,"0"),x,y+32,"700 10px system-ui",behind?red:ink);
+  if(jobs) {
+    ctx.fillStyle=game.step>=trace.due?"#c9ab77":"#c8d9e1";
+    ctx.fillRect(x+width/2-5,y-19,15,13);
+    text(ctx,String(jobs),x+width/2+2,y-9,"740 9px system-ui",ink);
+  }
+  if(worker&&index===0) {
+    ctx.fillStyle=gold;
+    ctx.strokeStyle="#74561d";
+    ctx.lineWidth=1;
+    ctx.beginPath();
+    ctx.arc(x-width/2+3,y-13,8,0,Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+    text(ctx,"+",x-width/2+3,y-9.5,"840 12px system-ui",ink);
+  }
+}
+
+function packets(ctx,routes,shops,progress,pressure=false) {
+  for(const [index,[a,b]] of routes.entries()) {
+    const [x0,y0]=shops[a];
+    const [x1,y1]=shops[b];
+    const fixed=reduceMotion.matches ? .57 : progress;
+    const phase=Math.max(0,Math.min(1,fixed*1.34-index*.045));
+    stroke(ctx,[[x0,y0+10],[x1,y1+10]],pressure?"#c29377":"#8aa3b3",1);
+    if(phase>=1&&!reduceMotion.matches)continue;
+    const x=x0+(x1-x0)*phase;
+    const y=y0+10+(y1-y0)*phase;
+    if(pressure){
+      ctx.fillStyle=red;
+      ctx.beginPath();
+      ctx.arc(x,y,3,0,Math.PI*2);
+      ctx.fill();
+    }else{
+      ctx.fillStyle=blue;
+      ctx.fillRect(x-5,y-3,10,7);
+      stroke(ctx,[[x-4,y-2],[x,y+1],[x+4,y-2]],"#fff8e5",1);
+    }
+  }
+}
+
+function drawBoard(world) {
+  const canvas=$("#"+world+"-map");
+  const {ctx,width,height}=setupCanvas(canvas);
+  const shops=positions(width,height);
+  const frame=activeWorld(world)[game.step];
+  const worker=frame?.worker??world==="extra";
+  const sprite=Math.min(60,Math.max(38,(width-80)/6.1));
+  drawStreets(ctx,width,height,shops);
+  if(frame?.routes.length)packets(ctx,frame.routes,shops,game.progress);
+  if(frame?.pressure.length)packets(ctx,frame.pressure,shops,game.progress,true);
+  shops.forEach(([x,y],index)=>drawShop(ctx,x,y,sprite,frame,index,worker));
+}
+
+function renderBoards() {
+  worlds.forEach(drawBoard);
+}
+
+function publishedAverage() {
+  const describe=(result)=>{
+    const amount=Math.abs(100*result[0]).toFixed(2);
+    return amount + " percentage points " + (result[0]>=0?"more":"fewer") + " shops behind";
+  };
+  $("#reference-pairs").textContent=trace.referencePairs.toLocaleString();
+  const paragraph=document.createElement("p");
+  paragraph.textContent="In the study, sending the worker home led to "+describe(trace.study.leaves)+
+    " than usual staff. Keeping the worker led to "+describe(trace.study.stays)+".";
+  $("#research").insertBefore(paragraph,$("#research").lastElementChild);
+}
+
+function renderDetails() {
+  $("#shop").value=game.shop;
+  for(const world of worlds){
+    const frame=activeWorld(world)[game.step];
+    let event="Watch jobs travel between shops.";
+    let detail="Opens when you start the shift.";
+    if(frame){
+      const count=frame.count;
+      const jobs=frame.jobs.reduce((a,b)=>a+b,0);
+      event=game.step<trace.due
+        ? (frame.routes.length?frame.routes.length+" sent this moment · ":"")+jobs+" accepted jobs waiting"
+        : jobs+" accepted jobs now due";
+      detail=frame.percent[game.shop]+"% of staff time needed · "+frame.jobs[game.shop]+
+        (game.step<trace.due?" jobs queued":" jobs due");
+      $("#tally-"+world).textContent=count+" shops behind";
+      $("#"+world+"-map").setAttribute("aria-label",(world==="normal"?"Usual staff":"Extra-worker shift")+
+        ", "+count+" shops behind. Use the shop selector to inspect shops.");
+    } else {
+      $("#tally-"+world).textContent="Ready to open";
+      if(world==="extra")event="The gold marker follows the extra worker.";
+    }
+    $("#event-"+world).textContent=event;
+    $("#detail-"+world).textContent=detail;
+  }
+  const helper=activeWorld("extra")[game.step]?.worker;
+  $("#worker-status").textContent=game.step<0?"On duty at opening":
+    helper?"On duty at Shop 01":"Extra worker sent home";
+}
+
+function closing() {
+  const normal=trace.normal[last].count;
+  const withHelp=activeWorld("extra")[last].count;
+  const difference=withHelp-normal;
+  const outcome=difference===0?"The same number of shops fell behind":
+    Math.abs(difference)+(difference===1?" shop":" shops")+(difference>0?" more fell behind":" fewer fell behind");
+  $("#outcome-title").textContent=outcome;
+  $("#outcome-detail").textContent="At closing, "+normal+" shops were behind with usual staff. "+
+    "With the worker "+(game.choice==="leaves"?"sent home":"kept on")+", "+withHelp+" were behind.";
+  const other=game.choice==="leaves"?"stays":"leaves";
+  $("#try-other").textContent=other==="stays"?"Try keeping the worker":"Try sending them home";
+  $("#other-ending").hidden=!game.seen.has(other);
+  if(game.seen.has(other)){
+    $("#other-ending").textContent="Same shift, both endings · Worker leaves: "+trace.leaves[last].count+
+      " behind. Worker stays: "+trace.stays[last].count+" behind.";
+  }
+}
+
+function controls() {
+  const pastDeadline=game.step>=trace.due;
+  const choice=game.status==="decision";
+  const complete=game.status==="closed";
+  $("#decision").hidden=!choice;
+  $("#outcome").hidden=!complete;
+  $("#play").hidden=choice||complete;
+  $("#reset").hidden=game.status==="ready";
+  $("#step").hidden=game.status!=="paused";
+  $("#play").textContent=game.status==="ready"?"Open the shops":game.status==="running"?"Pause":"Resume shift";
+  for(const [label,active] of [["open",!pastDeadline&&!choice],["due",choice||pastDeadline&&!complete],["close",complete]]){
+    const element=$("#phase-"+label);
+    if(active)element.setAttribute("aria-current","step");
+    else element.removeAttribute("aria-current");
+  }
+
+  let title="Give Shop 01 a hand";
+  let detail="Watch jobs travel between shops. Each job they take on needs staff time later.";
+  if(game.step>=0&&game.step<trace.due){
+    title=choice?"The early results are in":"Shops accept work for later";
+    detail=choice?"Compare how many shops are behind before the queued jobs come due.":
+      "The extra worker gives Shop 01 more staff time. Blue parcels are jobs sent to other shops.";
+  } else if(pastDeadline){
+    title=complete?"Closing time":"The queued jobs become today’s work";
+    detail=complete?"Compare the count on the two boards, then try the other ending.":
+      game.choice==="leaves"?"The extra worker has left. The shops still have the jobs they already accepted.":
+      "The extra worker stays at Shop 01 as the accepted jobs come due.";
+    if(!complete&&worlds.some(world=>activeWorld(world)[game.step].pressure.length))
+      detail+=" Orange dots show pressure spreading between shops.";
+  }
+  $("#scene-title").textContent=title;
+  $("#scene-detail").textContent=detail;
+  if(complete)closing();
+}
+
+function render() {
+  controls();
+  renderDetails();
+  renderBoards();
+}
+
+function halt() {
+  if(game.animation!==null)cancelAnimationFrame(game.animation);
+  game.animation=null;
+}
+
+function navigateTo(selector) {
+  const element=$(selector);
+  element.focus({preventScroll:true});
+  element.scrollIntoView({block:"nearest",behavior:reduceMotion.matches?"instant":"smooth"});
+}
+
+function advance(now) {
+  if(game.step===trace.due-1&&!game.choice){
+    halt();
+    game.status="decision";
+    game.progress=1;
+    render();
+    navigateTo("#send");
+    return false;
+  }
+  if(game.step===last){
+    halt();
+    game.status="closed";
+    game.seen.add(game.choice);
+    game.progress=1;
+    render();
+    navigateTo("#try-other");
+    return false;
+  }
+  game.step+=1;
+  game.started=now;
+  game.progress=0;
+  render();
+  return true;
+}
+
+function tick(now) {
+  const duration=790;
+  game.progress=Math.min(1,(now-game.started)/duration);
+  if(game.progress>=1&&!advance(now))return;
+  if(!reduceMotion.matches)renderBoards();
+  game.animation=requestAnimationFrame(tick);
+}
+
+function run() {
+  halt();
+  game.status="running";
+  game.started=performance.now()-790*game.progress;
+  if(game.step<0) advance(performance.now());
+  render();
+  game.animation=requestAnimationFrame(tick);
+}
+
+function choose(which) {
+  game.step=trace.due-1;
+  game.choice=which;
+  game.progress=1;
+  run();
+}
+
+function select(index) {
+  game.shop=index;
+  renderDetails();
+  renderBoards();
+}
+
+for(let shop=0;shop<trace.shops;shop++)$("#shop").add(new Option(shopName(shop),shop));
+$("#shop").addEventListener("change",(event)=>select(Number(event.target.value)));
+$("header a").addEventListener("click",()=>{$("#research").open=true;});
+for(const world of worlds){
+  const canvas=$("#"+world+"-map");
+  canvas.addEventListener("click",(event)=>{
+    const rect=canvas.getBoundingClientRect();
+    const shop=positions(rect.width,rect.height).findIndex(([x,y])=>Math.hypot(x-event.clientX+rect.left,y-event.clientY+rect.top)<30);
+    if(shop>=0)select(shop);
+  });
+}
+$("#play").addEventListener("click",()=>{
+  if(game.status==="running"){
+    halt();
+    game.status="paused";
+    render();
+  }else run();
+});
+$("#step").addEventListener("click",()=>{
+  halt();
+  if(advance(performance.now())){
+    game.progress=.5;
+    render();
+  }
+});
+$("#send").addEventListener("click",()=>choose("leaves"));
+$("#keep").addEventListener("click",()=>choose("stays"));
+$("#try-other").addEventListener("click",()=>choose(game.choice==="leaves"?"stays":"leaves"));
+$("#reset").addEventListener("click",()=>{
+  halt();
+  game.status="ready";
+  game.choice=null;
+  game.step=-1;
+  game.progress=0;
+  game.seen.clear();
+  render();
+  $("#play").focus();
+});
+new ResizeObserver(renderBoards).observe(document.querySelector(".board-grid"));
+publishedAverage();
+render();
+</script>
+</body>
+</html>

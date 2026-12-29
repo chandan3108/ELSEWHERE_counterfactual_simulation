@@ -1,0 +1,1285 @@
+{
+  "rows": [
+    {
+      "cutoff": 4,
+      "starts": 147,
+      "finishes": 56,
+      "threshold": 0.5121951219512195,
+      "future": {
+        "family": "ring",
+        "schedule": "staggered",
+        "layout": 4,
+        "name": "Standard late work",
+        "background": "standard",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": -2.844463678393664,
+        "variance_ratio": 4.0426856132377935
+      },
+      "links": {
+        "variance_removed": -3.1699279353127947,
+        "variance_ratio": 4.337706784900883
+      }
+    },
+    {
+      "cutoff": 4,
+      "starts": 147,
+      "finishes": 56,
+      "threshold": 0.5121951219512195,
+      "future": {
+        "family": "ring",
+        "schedule": "staggered",
+        "layout": 4,
+        "name": "Aid ends",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.19176638839923987,
+        "variance_ratio": 1.2904566581347026
+      },
+      "links": {
+        "variance_removed": 0.20257389368333822,
+        "variance_ratio": 1.28066005895711
+      }
+    },
+    {
+      "cutoff": 4,
+      "starts": 147,
+      "finishes": 56,
+      "threshold": 0.5121951219512195,
+      "future": {
+        "family": "ring",
+        "schedule": "staggered",
+        "layout": 4,
+        "name": "Aid continues",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": true
+      },
+      "state": {
+        "variance_removed": 0.1767228207120235,
+        "variance_ratio": 1.3040930893885907
+      },
+      "links": {
+        "variance_removed": 0.18613764321773074,
+        "variance_ratio": 1.295558905042431
+      }
+    },
+    {
+      "cutoff": 4,
+      "starts": 147,
+      "finishes": 56,
+      "threshold": 0.5121951219512195,
+      "future": {
+        "family": "ring",
+        "schedule": "staggered",
+        "layout": 4,
+        "name": "Late rain",
+        "background": "lighter",
+        "rain": "later",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.18048123917989023,
+        "variance_ratio": 1.3006862236685688
+      },
+      "links": {
+        "variance_removed": 0.1882467998353009,
+        "variance_ratio": 1.2936470334826267
+      }
+    },
+    {
+      "cutoff": 4,
+      "starts": 147,
+      "finishes": 56,
+      "threshold": 0.5121951219512195,
+      "future": {
+        "family": "ring",
+        "schedule": "staggered",
+        "layout": 4,
+        "name": "Fatigue changes acceptance",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "on",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.1933349250523897,
+        "variance_ratio": 1.2890348383453678
+      },
+      "links": {
+        "variance_removed": 0.20352667097313948,
+        "variance_ratio": 1.279796401992035
+      }
+    },
+    {
+      "cutoff": 4,
+      "starts": 147,
+      "finishes": 56,
+      "threshold": 0.5121951219512195,
+      "future": {
+        "family": "mesh",
+        "schedule": "single",
+        "layout": 0,
+        "name": "Standard late work",
+        "background": "standard",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": -2.315323222087506,
+        "variance_ratio": 3.5630395873684355
+      },
+      "links": {
+        "variance_removed": -2.3928922940643433,
+        "variance_ratio": 3.633353048871249
+      }
+    },
+    {
+      "cutoff": 4,
+      "starts": 147,
+      "finishes": 56,
+      "threshold": 0.5121951219512195,
+      "future": {
+        "family": "mesh",
+        "schedule": "single",
+        "layout": 0,
+        "name": "Aid ends",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.1839393608615656,
+        "variance_ratio": 1.297551565749635
+      },
+      "links": {
+        "variance_removed": 0.19828700231787344,
+        "variance_ratio": 1.284545965586009
+      }
+    },
+    {
+      "cutoff": 4,
+      "starts": 147,
+      "finishes": 56,
+      "threshold": 0.5121951219512195,
+      "future": {
+        "family": "mesh",
+        "schedule": "single",
+        "layout": 0,
+        "name": "Aid continues",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": true
+      },
+      "state": {
+        "variance_removed": 0.16920280902057916,
+        "variance_ratio": 1.3109096986259035
+      },
+      "links": {
+        "variance_removed": 0.18067358528054034,
+        "variance_ratio": 1.3005118691249522
+      }
+    },
+    {
+      "cutoff": 4,
+      "starts": 147,
+      "finishes": 56,
+      "threshold": 0.5121951219512195,
+      "future": {
+        "family": "mesh",
+        "schedule": "single",
+        "layout": 0,
+        "name": "Late rain",
+        "background": "lighter",
+        "rain": "later",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.1736109162707251,
+        "variance_ratio": 1.306913914332829
+      },
+      "links": {
+        "variance_removed": 0.18896995649944826,
+        "variance_ratio": 1.292991519023459
+      }
+    },
+    {
+      "cutoff": 4,
+      "starts": 147,
+      "finishes": 56,
+      "threshold": 0.5121951219512195,
+      "future": {
+        "family": "mesh",
+        "schedule": "single",
+        "layout": 0,
+        "name": "Fatigue changes acceptance",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "on",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.18694810002255513,
+        "variance_ratio": 1.2948242562720713
+      },
+      "links": {
+        "variance_removed": 0.2006956615624207,
+        "variance_ratio": 1.2823626061007307
+      }
+    },
+    {
+      "cutoff": 6,
+      "starts": 126,
+      "finishes": 49,
+      "threshold": 0.6585365853658537,
+      "future": {
+        "family": "ring",
+        "schedule": "staggered",
+        "layout": 4,
+        "name": "Standard late work",
+        "background": "standard",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": -3.2532031277928146,
+        "variance_ratio": 5.000441293955918
+      },
+      "links": {
+        "variance_removed": -3.6868567955057756,
+        "variance_ratio": 5.443928378170306
+      }
+    },
+    {
+      "cutoff": 6,
+      "starts": 126,
+      "finishes": 49,
+      "threshold": 0.6585365853658537,
+      "future": {
+        "family": "ring",
+        "schedule": "staggered",
+        "layout": 4,
+        "name": "Aid ends",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.2200627618491945,
+        "variance_ratio": 1.4484165406032048
+      },
+      "links": {
+        "variance_removed": 0.2337464993590993,
+        "variance_ratio": 1.4344225142608757
+      }
+    },
+    {
+      "cutoff": 6,
+      "starts": 126,
+      "finishes": 49,
+      "threshold": 0.6585365853658537,
+      "future": {
+        "family": "ring",
+        "schedule": "staggered",
+        "layout": 4,
+        "name": "Aid continues",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": true
+      },
+      "state": {
+        "variance_removed": 0.20751746422449768,
+        "variance_ratio": 1.4612463120969421
+      },
+      "links": {
+        "variance_removed": 0.21895031058920966,
+        "variance_ratio": 1.4495542175153435
+      }
+    },
+    {
+      "cutoff": 6,
+      "starts": 126,
+      "finishes": 49,
+      "threshold": 0.6585365853658537,
+      "future": {
+        "family": "ring",
+        "schedule": "staggered",
+        "layout": 4,
+        "name": "Late rain",
+        "background": "lighter",
+        "rain": "later",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.2076087518807369,
+        "variance_ratio": 1.4611529544258224
+      },
+      "links": {
+        "variance_removed": 0.21765468132827448,
+        "variance_ratio": 1.450879226124599
+      }
+    },
+    {
+      "cutoff": 6,
+      "starts": 126,
+      "finishes": 49,
+      "threshold": 0.6585365853658537,
+      "future": {
+        "family": "ring",
+        "schedule": "staggered",
+        "layout": 4,
+        "name": "Fatigue changes acceptance",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "on",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.21663661300047599,
+        "variance_ratio": 1.4519203799020075
+      },
+      "links": {
+        "variance_removed": 0.2294907000142331,
+        "variance_ratio": 1.438774816992247
+      }
+    },
+    {
+      "cutoff": 6,
+      "starts": 126,
+      "finishes": 49,
+      "threshold": 0.6585365853658537,
+      "future": {
+        "family": "mesh",
+        "schedule": "single",
+        "layout": 0,
+        "name": "Standard late work",
+        "background": "standard",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": -2.519691317204683,
+        "variance_ratio": 4.250296562492771
+      },
+      "links": {
+        "variance_removed": -2.760281577292966,
+        "variance_ratio": 4.496342384034302
+      }
+    },
+    {
+      "cutoff": 6,
+      "starts": 126,
+      "finishes": 49,
+      "threshold": 0.6585365853658537,
+      "future": {
+        "family": "mesh",
+        "schedule": "single",
+        "layout": 0,
+        "name": "Aid ends",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.21116546937098046,
+        "variance_ratio": 1.4575155857453237
+      },
+      "links": {
+        "variance_removed": 0.2304121917443518,
+        "variance_ratio": 1.4378324297580438
+      }
+    },
+    {
+      "cutoff": 6,
+      "starts": 126,
+      "finishes": 49,
+      "threshold": 0.6585365853658537,
+      "future": {
+        "family": "mesh",
+        "schedule": "single",
+        "layout": 0,
+        "name": "Aid continues",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": true
+      },
+      "state": {
+        "variance_removed": 0.2021260108006664,
+        "variance_ratio": 1.4667600207004523
+      },
+      "links": {
+        "variance_removed": 0.21815100028580592,
+        "variance_ratio": 1.4503716527689376
+      }
+    },
+    {
+      "cutoff": 6,
+      "starts": 126,
+      "finishes": 49,
+      "threshold": 0.6585365853658537,
+      "future": {
+        "family": "mesh",
+        "schedule": "single",
+        "layout": 0,
+        "name": "Late rain",
+        "background": "lighter",
+        "rain": "later",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.20003976590193429,
+        "variance_ratio": 1.4688935727397452
+      },
+      "links": {
+        "variance_removed": 0.218853170772632,
+        "variance_ratio": 1.4496535600488503
+      }
+    },
+    {
+      "cutoff": 6,
+      "starts": 126,
+      "finishes": 49,
+      "threshold": 0.6585365853658537,
+      "future": {
+        "family": "mesh",
+        "schedule": "single",
+        "layout": 0,
+        "name": "Fatigue changes acceptance",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "on",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.2100365368353858,
+        "variance_ratio": 1.458670117658143
+      },
+      "links": {
+        "variance_removed": 0.22827612058253677,
+        "variance_ratio": 1.440016937907655
+      }
+    },
+    {
+      "cutoff": 8,
+      "starts": 112,
+      "finishes": 42,
+      "threshold": 0.7804878048780488,
+      "future": {
+        "family": "ring",
+        "schedule": "staggered",
+        "layout": 4,
+        "name": "Standard late work",
+        "background": "standard",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": -3.1615869373779875,
+        "variance_ratio": 5.81026977477671
+      },
+      "links": {
+        "variance_removed": -3.649005436913127,
+        "variance_ratio": 6.405036396233279
+      }
+    },
+    {
+      "cutoff": 8,
+      "starts": 112,
+      "finishes": 42,
+      "threshold": 0.7804878048780488,
+      "future": {
+        "family": "ring",
+        "schedule": "staggered",
+        "layout": 4,
+        "name": "Aid ends",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.2247282967886175,
+        "variance_ratio": 1.6781589235615084
+      },
+      "links": {
+        "variance_removed": 0.2396935637083174,
+        "variance_ratio": 1.659897734760684
+      }
+    },
+    {
+      "cutoff": 8,
+      "starts": 112,
+      "finishes": 42,
+      "threshold": 0.7804878048780488,
+      "future": {
+        "family": "ring",
+        "schedule": "staggered",
+        "layout": 4,
+        "name": "Aid continues",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": true
+      },
+      "state": {
+        "variance_removed": 0.21240548521445723,
+        "variance_ratio": 1.6931956876847396
+      },
+      "links": {
+        "variance_removed": 0.22518303762366898,
+        "variance_ratio": 1.677604031471118
+      }
+    },
+    {
+      "cutoff": 8,
+      "starts": 112,
+      "finishes": 42,
+      "threshold": 0.7804878048780488,
+      "future": {
+        "family": "ring",
+        "schedule": "staggered",
+        "layout": 4,
+        "name": "Late rain",
+        "background": "lighter",
+        "rain": "later",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.21259563226649547,
+        "variance_ratio": 1.692963663008145
+      },
+      "links": {
+        "variance_removed": 0.22374659605886482,
+        "variance_ratio": 1.6793568321900754
+      }
+    },
+    {
+      "cutoff": 8,
+      "starts": 112,
+      "finishes": 42,
+      "threshold": 0.7804878048780488,
+      "future": {
+        "family": "ring",
+        "schedule": "staggered",
+        "layout": 4,
+        "name": "Fatigue changes acceptance",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "on",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.22206116044969126,
+        "variance_ratio": 1.68141346492746
+      },
+      "links": {
+        "variance_removed": 0.2363178880225113,
+        "variance_ratio": 1.6640168628296736
+      }
+    },
+    {
+      "cutoff": 8,
+      "starts": 112,
+      "finishes": 42,
+      "threshold": 0.7804878048780488,
+      "future": {
+        "family": "mesh",
+        "schedule": "single",
+        "layout": 0,
+        "name": "Standard late work",
+        "background": "standard",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": -2.4385538735187375,
+        "variance_ratio": 4.927997286138935
+      },
+      "links": {
+        "variance_removed": -2.7516409078144157,
+        "variance_ratio": 5.3100380125116375
+      }
+    },
+    {
+      "cutoff": 8,
+      "starts": 112,
+      "finishes": 42,
+      "threshold": 0.7804878048780488,
+      "future": {
+        "family": "mesh",
+        "schedule": "single",
+        "layout": 0,
+        "name": "Aid ends",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.21629943959853715,
+        "variance_ratio": 1.688444136204166
+      },
+      "links": {
+        "variance_removed": 0.23634292688562553,
+        "variance_ratio": 1.66398630945504
+      }
+    },
+    {
+      "cutoff": 8,
+      "starts": 112,
+      "finishes": 42,
+      "threshold": 0.7804878048780488,
+      "future": {
+        "family": "mesh",
+        "schedule": "single",
+        "layout": 0,
+        "name": "Aid continues",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": true
+      },
+      "state": {
+        "variance_removed": 0.2086091364332774,
+        "variance_ratio": 1.697828137090346
+      },
+      "links": {
+        "variance_removed": 0.22479709895548527,
+        "variance_ratio": 1.6780749685364613
+      }
+    },
+    {
+      "cutoff": 8,
+      "starts": 112,
+      "finishes": 42,
+      "threshold": 0.7804878048780488,
+      "future": {
+        "family": "mesh",
+        "schedule": "single",
+        "layout": 0,
+        "name": "Late rain",
+        "background": "lighter",
+        "rain": "later",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.20665082663966416,
+        "variance_ratio": 1.7002177413027906
+      },
+      "links": {
+        "variance_removed": 0.2248982101365209,
+        "variance_ratio": 1.6779515888215073
+      }
+    },
+    {
+      "cutoff": 8,
+      "starts": 112,
+      "finishes": 42,
+      "threshold": 0.7804878048780488,
+      "future": {
+        "family": "mesh",
+        "schedule": "single",
+        "layout": 0,
+        "name": "Fatigue changes acceptance",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "on",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.2151021217802842,
+        "variance_ratio": 1.6899051490181054
+      },
+      "links": {
+        "variance_removed": 0.23408847806462585,
+        "variance_ratio": 1.6667372737901884
+      }
+    },
+    {
+      "cutoff": 10,
+      "starts": 100,
+      "finishes": 37,
+      "threshold": 0.8710801393728222,
+      "future": {
+        "family": "ring",
+        "schedule": "staggered",
+        "layout": 4,
+        "name": "Standard late work",
+        "background": "standard",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": -2.3600653795707225,
+        "variance_ratio": 5.511377770503339
+      },
+      "links": {
+        "variance_removed": -2.779232719432301,
+        "variance_ratio": 6.0966260077262895
+      }
+    },
+    {
+      "cutoff": 10,
+      "starts": 100,
+      "finishes": 37,
+      "threshold": 0.8710801393728222,
+      "future": {
+        "family": "ring",
+        "schedule": "staggered",
+        "layout": 4,
+        "name": "Aid ends",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.25623022699805076,
+        "variance_ratio": 1.8584634181967754
+      },
+      "links": {
+        "variance_removed": 0.2706627172496304,
+        "variance_ratio": 1.8383125412671375
+      }
+    },
+    {
+      "cutoff": 10,
+      "starts": 100,
+      "finishes": 37,
+      "threshold": 0.8710801393728222,
+      "future": {
+        "family": "ring",
+        "schedule": "staggered",
+        "layout": 4,
+        "name": "Aid continues",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": true
+      },
+      "state": {
+        "variance_removed": 0.25145026159905914,
+        "variance_ratio": 1.8651372833998
+      },
+      "links": {
+        "variance_removed": 0.2597447405751534,
+        "variance_ratio": 1.8535563973483127
+      }
+    },
+    {
+      "cutoff": 10,
+      "starts": 100,
+      "finishes": 37,
+      "threshold": 0.8710801393728222,
+      "future": {
+        "family": "ring",
+        "schedule": "staggered",
+        "layout": 4,
+        "name": "Late rain",
+        "background": "lighter",
+        "rain": "later",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.24355513688344899,
+        "variance_ratio": 1.8761605845567844
+      },
+      "links": {
+        "variance_removed": 0.2510048902329931,
+        "variance_ratio": 1.8657591181233397
+      }
+    },
+    {
+      "cutoff": 10,
+      "starts": 100,
+      "finishes": 37,
+      "threshold": 0.8710801393728222,
+      "future": {
+        "family": "ring",
+        "schedule": "staggered",
+        "layout": 4,
+        "name": "Fatigue changes acceptance",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "on",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.26282024782565894,
+        "variance_ratio": 1.8492623242520665
+      },
+      "links": {
+        "variance_removed": 0.276286073768934,
+        "variance_ratio": 1.8304611197053209
+      }
+    },
+    {
+      "cutoff": 10,
+      "starts": 100,
+      "finishes": 37,
+      "threshold": 0.8710801393728222,
+      "future": {
+        "family": "mesh",
+        "schedule": "single",
+        "layout": 0,
+        "name": "Standard late work",
+        "background": "standard",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": -2.065877913422179,
+        "variance_ratio": 5.100628459659183
+      },
+      "links": {
+        "variance_removed": -2.05500395928333,
+        "variance_ratio": 5.08544606855613
+      }
+    },
+    {
+      "cutoff": 10,
+      "starts": 100,
+      "finishes": 37,
+      "threshold": 0.8710801393728222,
+      "future": {
+        "family": "mesh",
+        "schedule": "single",
+        "layout": 0,
+        "name": "Aid ends",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.3286947937350566,
+        "variance_ratio": 1.7572872150174859
+      },
+      "links": {
+        "variance_removed": 0.33446597589714877,
+        "variance_ratio": 1.7492293968960348
+      }
+    },
+    {
+      "cutoff": 10,
+      "starts": 100,
+      "finishes": 37,
+      "threshold": 0.8710801393728222,
+      "future": {
+        "family": "mesh",
+        "schedule": "single",
+        "layout": 0,
+        "name": "Aid continues",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": true
+      },
+      "state": {
+        "variance_removed": 0.32205824717412457,
+        "variance_ratio": 1.766553268945533
+      },
+      "links": {
+        "variance_removed": 0.3264896607544616,
+        "variance_ratio": 1.7603660574439057
+      }
+    },
+    {
+      "cutoff": 10,
+      "starts": 100,
+      "finishes": 37,
+      "threshold": 0.8710801393728222,
+      "future": {
+        "family": "mesh",
+        "schedule": "single",
+        "layout": 0,
+        "name": "Late rain",
+        "background": "lighter",
+        "rain": "later",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.3144893228150095,
+        "variance_ratio": 1.7771211238750433
+      },
+      "links": {
+        "variance_removed": 0.3186470639851482,
+        "variance_ratio": 1.7713160182304661
+      }
+    },
+    {
+      "cutoff": 10,
+      "starts": 100,
+      "finishes": 37,
+      "threshold": 0.8710801393728222,
+      "future": {
+        "family": "mesh",
+        "schedule": "single",
+        "layout": 0,
+        "name": "Fatigue changes acceptance",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "on",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.3242242318525802,
+        "variance_ratio": 1.7635290860133974
+      },
+      "links": {
+        "variance_removed": 0.32870654262857557,
+        "variance_ratio": 1.757270811021832
+      }
+    },
+    {
+      "cutoff": 12,
+      "starts": 90,
+      "finishes": 34,
+      "threshold": 0.9407665505226481,
+      "future": {
+        "family": "ring",
+        "schedule": "staggered",
+        "layout": 4,
+        "name": "Standard late work",
+        "background": "standard",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": -1.0271074202734702,
+        "variance_ratio": 3.953097148331952
+      },
+      "links": {
+        "variance_removed": -1.0971225306759296,
+        "variance_ratio": 4.058165575445709
+      }
+    },
+    {
+      "cutoff": 12,
+      "starts": 90,
+      "finishes": 34,
+      "threshold": 0.9407665505226481,
+      "future": {
+        "family": "ring",
+        "schedule": "staggered",
+        "layout": 4,
+        "name": "Aid ends",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.541917984982033,
+        "variance_ratio": 1.5985335336478772
+      },
+      "links": {
+        "variance_removed": 0.5508199751230201,
+        "variance_ratio": 1.5851747301421866
+      }
+    },
+    {
+      "cutoff": 12,
+      "starts": 90,
+      "finishes": 34,
+      "threshold": 0.9407665505226481,
+      "future": {
+        "family": "ring",
+        "schedule": "staggered",
+        "layout": 4,
+        "name": "Aid continues",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": true
+      },
+      "state": {
+        "variance_removed": 0.5256134714281117,
+        "variance_ratio": 1.6230009605235658
+      },
+      "links": {
+        "variance_removed": 0.5320926984934455,
+        "variance_ratio": 1.6132778851366332
+      }
+    },
+    {
+      "cutoff": 12,
+      "starts": 90,
+      "finishes": 34,
+      "threshold": 0.9407665505226481,
+      "future": {
+        "family": "ring",
+        "schedule": "staggered",
+        "layout": 4,
+        "name": "Late rain",
+        "background": "lighter",
+        "rain": "later",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.5285315660786273,
+        "variance_ratio": 1.6186219112963867
+      },
+      "links": {
+        "variance_removed": 0.5351087534924276,
+        "variance_ratio": 1.608751831360383
+      }
+    },
+    {
+      "cutoff": 12,
+      "starts": 90,
+      "finishes": 34,
+      "threshold": 0.9407665505226481,
+      "future": {
+        "family": "ring",
+        "schedule": "staggered",
+        "layout": 4,
+        "name": "Fatigue changes acceptance",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "on",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.5405984991803205,
+        "variance_ratio": 1.6005136247594667
+      },
+      "links": {
+        "variance_removed": 0.5496050650076807,
+        "variance_ratio": 1.5869978893740946
+      }
+    },
+    {
+      "cutoff": 12,
+      "starts": 90,
+      "finishes": 34,
+      "threshold": 0.9407665505226481,
+      "future": {
+        "family": "mesh",
+        "schedule": "single",
+        "layout": 0,
+        "name": "Standard late work",
+        "background": "standard",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": -0.7691286385371858,
+        "variance_ratio": 3.565960362144691
+      },
+      "links": {
+        "variance_removed": -0.7345328619916542,
+        "variance_ratio": 3.5140440857077366
+      }
+    },
+    {
+      "cutoff": 12,
+      "starts": 90,
+      "finishes": 34,
+      "threshold": 0.9407665505226481,
+      "future": {
+        "family": "mesh",
+        "schedule": "single",
+        "layout": 0,
+        "name": "Aid ends",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.5580007104407029,
+        "variance_ratio": 1.5743989338746052
+      },
+      "links": {
+        "variance_removed": 0.5617316016112601,
+        "variance_ratio": 1.5688001586278082
+      }
+    },
+    {
+      "cutoff": 12,
+      "starts": 90,
+      "finishes": 34,
+      "threshold": 0.9407665505226481,
+      "future": {
+        "family": "mesh",
+        "schedule": "single",
+        "layout": 0,
+        "name": "Aid continues",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "off",
+        "keep_aid": true
+      },
+      "state": {
+        "variance_removed": 0.5414894481652558,
+        "variance_ratio": 1.5991766189624657
+      },
+      "links": {
+        "variance_removed": 0.5431574647719928,
+        "variance_ratio": 1.5966735038454278
+      }
+    },
+    {
+      "cutoff": 12,
+      "starts": 90,
+      "finishes": 34,
+      "threshold": 0.9407665505226481,
+      "future": {
+        "family": "mesh",
+        "schedule": "single",
+        "layout": 0,
+        "name": "Late rain",
+        "background": "lighter",
+        "rain": "later",
+        "fatigue": "off",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.5492382389053392,
+        "variance_ratio": 1.5875483682832296
+      },
+      "links": {
+        "variance_removed": 0.5520846833232546,
+        "variance_ratio": 1.5832768412351683
+      }
+    },
+    {
+      "cutoff": 12,
+      "starts": 90,
+      "finishes": 34,
+      "threshold": 0.9407665505226481,
+      "future": {
+        "family": "mesh",
+        "schedule": "single",
+        "layout": 0,
+        "name": "Fatigue changes acceptance",
+        "background": "lighter",
+        "rain": "clear",
+        "fatigue": "on",
+        "keep_aid": false
+      },
+      "state": {
+        "variance_removed": 0.553351606783486,
+        "variance_ratio": 1.5813756279902718
+      },
+      "links": {
+        "variance_removed": 0.5565525098721419,
+        "variance_ratio": 1.576572181263766
+      }
+    }
+  ],
+  "train_worlds_per_case": 1024,
+  "test_worlds_per_case": 16384,
+  "full_pairs": 82,
+  "horizon": 14,
+  "training": [
+    {
+      "family": "ring",
+      "schedule": "single",
+      "layout": 0,
+      "name": "Standard late work",
+      "background": "standard",
+      "rain": "clear",
+      "fatigue": "off",
+      "keep_aid": false
+    },
+    {
+      "family": "ring",
+      "schedule": "single",
+      "layout": 0,
+      "name": "Aid ends",
+      "background": "lighter",
+      "rain": "clear",
+      "fatigue": "off",
+      "keep_aid": false
+    },
+    {
+      "family": "ring",
+      "schedule": "single",
+      "layout": 0,
+      "name": "Aid continues",
+      "background": "lighter",
+      "rain": "clear",
+      "fatigue": "off",
+      "keep_aid": true
+    },
+    {
+      "family": "ring",
+      "schedule": "single",
+      "layout": 2,
+      "name": "Standard late work",
+      "background": "standard",
+      "rain": "clear",
+      "fatigue": "off",
+      "keep_aid": false
+    },
+    {
+      "family": "ring",
+      "schedule": "single",
+      "layout": 2,
+      "name": "Aid ends",
+      "background": "lighter",
+      "rain": "clear",
+      "fatigue": "off",
+      "keep_aid": false
+    },
+    {
+      "family": "ring",
+      "schedule": "single",
+      "layout": 2,
+      "name": "Aid continues",
+      "background": "lighter",
+      "rain": "clear",
+      "fatigue": "off",
+      "keep_aid": true
+    }
+  ],
+  "training_seed_start": 122100,
+  "test_seed_start": 122200,
+  "order_ablation": {
+    "pairs": 16384,
+    "seed": 105701,
+    "mean_accepted_orders": [
+      9.28558349609375,
+      11.3916015625
+    ],
+    "closing_effect": [
+      -0.02020263671875,
+      -0.02108739805588258,
+      -0.01931787538161742
+    ]
+  }
+}

@@ -1,0 +1,473 @@
+\documentclass[conference,letterpaper]{IEEEtran}
+\usepackage{amsmath,booktabs,graphicx,cite}
+\ifdefined\XeTeXrevision
+\IfFileExists{/System/Library/Fonts/Supplemental/Times New Roman.ttf}{
+  % Provide the IEEE text family in XeTeX when TU Times metrics are absent.
+  \DeclareFontFamily{TU}{ptm}{}
+  \DeclareFontShape{TU}{ptm}{m}{n}{<-> "TimesNewRomanPSMT"}{}
+  \DeclareFontShape{TU}{ptm}{b}{n}{<-> "TimesNewRomanPS-BoldMT"}{}
+  \DeclareFontShape{TU}{ptm}{bx}{n}{<-> ssub * ptm/b/n}{}
+  \DeclareFontShape{TU}{ptm}{m}{it}{<-> "TimesNewRomanPS-ItalicMT"}{}
+  \DeclareFontShape{TU}{ptm}{b}{it}{<-> "TimesNewRomanPS-BoldItalicMT"}{}
+  \DeclareFontShape{TU}{ptm}{m}{sc}{<-> "TimesNewRomanPSMT:+smcp"}{}
+}{}
+\fi
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\hypersetup{pdftitle={Same Help, Opposite Outcomes},
+  pdfsubject={Late Spillovers and Early Simulation Limits}}
+\title{Same Help, Opposite Outcomes\\
+Late Spillovers and Early Simulation Limits}
+\author{\IEEEauthorblockN{Chandan N.}\IEEEauthorblockA{Department of Computer Science and Engineering, PES University, Bengaluru, India\\Independent project · Working manuscript}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An extra worker can clear today's backlog and leave more work for tomorrow by allowing a shop to accept more orders. How soon can a simulation tell whether the worker helps? We replayed matched shifts in ELSEWHERE, first in a network of print shops and then in queues with finite service capacity. Swapping partners while preserving link counts reversed the effect on closing overload in six synthetic settings. Holding bookings fixed removed the harm. In one queue setting, 31 of 36 map pairs reversed at closing and none reversed on average over the late shift. We then used recorded IT handoffs and ticket volumes to test how far the result traveled. Ten of 752 simulated comparisons based on recorded exchanges reversed sign. All ten involved one sender in one month. None reached our practical margin, and a bound on extra routed work explains why. For predicting closing overload in the original model, full runs resolved more decisions correctly than selective completion at all four budgets.
+\end{abstract}
+
+\begin{IEEEkeywords}
+agent-based simulation, network spillovers, delayed commitments, common random numbers, multifidelity Monte Carlo
+\end{IEEEkeywords}
+
+\section{Introduction}
+ELSEWHERE began as a simulation of a train journey. Replaying the same trip under two choices raised a question. If one choice looks better halfway through, how much of the journey can we skip before we risk getting the answer wrong? A network of print shops makes that question testable. A shop that catches up can take another order today and leave a partner with more work tomorrow.
+
+Consider the two maps in Fig.~\ref{fig:replay}. Read each map twice, once with usual staffing and once with an extra worker at Shop~01. At step 8 the worker cuts the number of overloaded shops from ten to six on both maps. But the network has booked 17 orders instead of 14. Only the identities of the partners differ between maps after step 8. At closing the worker raises the count from nine to eleven on one map and lowers it from ten to eight on the other.
+
+We selected this shift to illustrate the puzzle. Prior studies already show how capacity, rewiring and timing affect networks \cite{akamatsu2003,chen2026,zelbi2026,park2026,mooij2026,prasetia2026}. We isolate partner identity by holding the opening and every shop's link counts fixed. A reversal means the worker helps on one map and hurts on the other at the same time. The size of each effect matters too. A tiny change near zero can flip a sign without changing a practical decision.
+
+We first trace the reversal to extra bookings. We then test whether it survives a change in the measurement window and a move to networks reconstructed from real ticket records. Finally we return to the train replay's question and give early forecasts and complete runs the same simulation budget.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{partner-replay-checkpoint.png}\\
+{\footnotesize (a) Both maps have the same opening through step 8.}\\[0.6ex]
+\includegraphics[width=\columnwidth]{partner-replay-closing.png}\\
+{\footnotesize (b) At closing, aid worsens overload on the left and reduces it on the right.}
+\caption{One simulated shift in \emph{ELSEWHERE Night Shift}. A minus marks a shop saved from overload by the worker, a plus marks added overload, and an exclamation mark means overload either way. Both late maps have eight links between groups.}
+\label{fig:replay}
+\end{figure}
+
+\section{A Shop Model With Delayed Orders}
+\label{sec:model}
+\emph{One step.} Draw background work, add the pressure from neighbors and due orders, and check capacity. During booking steps, record accepted orders for later. Links carry pressure once the network changes. Orders stay with their original receivers. We separate the sequence of events from the network layout following model reporting guidance \cite{grimm2020,visualodd2024}.
+
+We use two groups of $N/2$ shops, $H=14$ synchronous steps, and a common opening graph within each paired world. The main experiment uses $N=16$. Each shop has fixed capacity $C_i$ drawn from $\mathcal U(0.28,0.52)$ with another 0.025 units in the second group. At each step, independent background work is drawn from $\mathcal N(0.28,0.14^2)$ before scenario offsets. During the first six steps, a shop proposes an order with probability 0.50 in the first group or 0.26 in the second. It draws the receiver uniformly among its neighbors. A proposal is accepted when both shops are within capacity. The receiving shop adds it to its future workload.
+
+Let $B_{it}^a(G)$ indicate overload for shop $i$ at step $t$ under staffing $a\in\{0,1\}$ and graph schedule $G$. Its update is
+\begin{equation}
+\begin{split}
+ B_{it}^{a}(G)=\mathrm{I}\big\{W_{it}
+ &+ 0.41\,\overline{B}_{\mathcal{N}_t(i),t-1}^{a}\\
+ &+\beta Q_{it}^{a}-A_{it}^{a}>C_i\big\}.
+\end{split}
+\label{eq:update}
+\end{equation}
+Here $W_{it}$ is background work, the bar denotes previous-step mean overload among current neighbors, and $Q_{it}^{a}$ counts the orders that are already due at shop $i$. Aid subtracts 0.37 workload units from Shop~01 per active step. Initially all shops are within capacity. The first deadline occurs after step 8. In the staggered case, orders accepted during steps 4--6 come due two steps after the first group. Once due, each order contributes $\beta$ at every remaining step. We use $\beta=0.28$ in the topology experiment and $0.175$ in the staffing and budget experiments.
+
+The paired closing outcome is
+\begin{equation}
+ Y_G=\frac{1}{N}\sum_{i=1}^{N}
+       (B^{1}_{iH}(G)-B^{0}_{iH}(G)).
+\label{eq:effect}
+\end{equation}
+Negative values favor aid. We estimate $\mu_G=\mathrm{E}(Y_G)$ across independent worlds and report percentage points (pp). Random draws are shared within each pair by shop, step and event type. The same draws are used across late layouts inside each topology contrast. This keeps modeled events aligned when the staffing policy alters subsequent state \cite{ferdous2026,buffalo2026}.
+
+\section{Finding the Late Reversal}
+\label{sec:discovery}
+\subsection{From a two-link pilot to a wider search}
+The first 16-shop test moved two cross-group links nearer to or farther from the aided shop. With one deadline and $0.175$ units of work per order, the two closing effects were $+0.333$ and $+0.352$~pp, inside the half-point margin. None of the nine pilot settings showed a clear reversal. We widened the comparison to vary how many links crossed groups. At $N=16$, both graphs have degree four and 32 edges. Two or all 32 edges cross groups from step 9 onward. Mean late background work falls by 0.20 units per shop, with 0.24 more expected work in the aided group. We compare the same through-closing staffing policy with usual staffing in each layout.
+
+We searched seven candidate layouts across 420 workload, staffing, and deadline settings. Twelve settings yielded point estimates on opposite sides of the half-point practical margin. We chose the setting that maximized the smaller absolute effect across the two signs. Fresh seeds then tested that setting in 32,768 paired worlds per configuration (Table~\ref{tab:effects}). The fraction 12/420 describes this search alone. We chose 0.5~pp as a comparison scale, without field calibration.
+
+\begin{table}[!t]
+\caption{Closing Staffing Effects With Sparse or Full Cross-Group Links}
+\label{tab:effects}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Opening and deadline & Local & Cross & Gap\\
+\midrule
+Ring, single      &$-1.18$&$+1.44$&$+2.62$\\
+Ring, staggered   &$-1.31$&$+1.21$&$+2.52$\\
+Mesh, single      &$-1.09$&$+1.62$&$+2.72$\\
+Mesh, staggered   &$-1.35$&$+1.33$&$+2.68$\\
+\bottomrule
+\multicolumn{4}{@{}l@{}}{\scriptsize pp. Gap is cross-group minus mostly local.}
+\end{tabular}
+\end{table}
+
+For the ring with a single deadline, the approximate pointwise 95\% Monte Carlo intervals are $[-1.27,-1.10]$~pp and $[+1.32,+1.55]$~pp. The interval for the within-world difference between late effects is $[+2.51,+2.73]$~pp. All four configurations clear the half-point margin in both directions. 
+
+\subsection{The Role of Staffing Duration and Commitments}
+With mostly local links, overload falls by 4.90~pp in the busier group and rises by 2.53~pp in the other. With cross-group links, the changes are $+0.84$ and $+2.03$~pp. Both layouts show harm when the two groups have equal expected late workload at the main order setting. Setting order work to zero prevents harm by the monotonicity argument in Section~\ref{sec:partners}.
+
+A comparison with the late graph fixed varies staffing duration. Both versions initially reduce overload by 9.97~pp. At closing, aid ending at the deadline gives $+4.21$~pp, with interval $[4.06,4.35]$. Aid continuing gives $-3.49$~pp, with interval $[-3.67,-3.31]$. Removing order workload in the withdrawal case changes the closing estimate to $-2.02$~pp, with interval $[-2.11,-1.93]$.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{partner-mechanism.pdf}
+\caption{Partner placement at fixed degree and mixing. A shows the original order rule with unequal receiving-shop workloads in all six tests. B shows the staggered 16-shop ring under matched and unequal receiver workloads, then queue equalization and finite service under the unequal workload. Bars use the family-adjusted multiplier. The light band is the half-point practical margin.}
+\label{fig:partners}
+\end{figure*}
+
+\subsection{Size and rewiring stress check}
+For six pairs of late layouts at each of $N=16$ and $N=32$, we preserve each degree, cross-group edge counts, workload parameters, and the single-shop aid dose. Each late graph is generated by 150 random valid endpoint swaps. Every comparison uses 16,384 fresh paired worlds, a ring opening, and a single deadline. All twelve comparisons have opposite signs by pointwise intervals. The intervals clear the half-point margin in six of six pairs at $N=16$ and three of six at $N=32$. The worker always reaches one shop, so this is a fixed-dose check. The first comparison changes both the number of cross-group links and which shops they connect. We next fix the counts to isolate the partners.
+
+\section{Isolating the Effect of Partner Placement}
+\label{sec:partners}
+\subsection{Swapping Partners at Fixed Degree}
+We construct a connected late graph by replacing four local links of Shop~01 and four disjoint local links in the receiving group with eight cross-group links. The other endpoints on the originating side are the four former local neighbors of Shop~01. Across the two variants, we exchange partner assignments pairwise between Shop~01 and those four neighbors. The two variants have identical opening histories, within-group adjacency, and each site's within- and cross-group degrees. The worker stays through closing in both. Related work links mixing and the regulation of transmission to diffusion regimes \cite{community2026}.
+
+In the uneven-workload condition, one member of each pair of possible receivers has $0.16$ more units of expected late background work than the receiving-group mean, and the other has $0.16$ less. The contrast changes partner assignments relative to these fixed receivers. Expected total workload, the number of late cross-group links, and the receiving group's mean remain fixed in both layouts. The zero-offset control matches expected workload between the two candidate receiver types. Within each row, the paired staffing policies and both layouts share their exogenous inputs. The offset and zero-offset runs in the same configuration also share draws.
+
+Each of six configurations uses 32,768 fresh paired worlds. They combine ring and mesh openings at 16 shops with two deadline schedules, plus both deadlines for 32-shop rings. The two-sided Bonferroni correction for the primary partner family covers 42 quantities, comprising six configurations and, within each, three quantities under each offset plus their interaction. Mechanism-control intervals are diagnostic.
+
+At 16 shops with a ring opening and staggered deadlines, connecting the worker to quieter shops increases overload by $1.02$~pp. Connecting it to busier shops reduces overload by $0.49$~pp. The paired difference, busier minus quieter, is $-1.51$~pp with adjusted interval $[-1.63,-1.38]$. The estimated group changes are $+0.20$ and $+1.85$~pp in the quieter-partner layout, versus $-0.20$ and $-0.77$~pp in the busier-partner layout. Most of the effect difference lies in the receiving group. The sign reverses in all six configurations by adjusted intervals when receiver workload is uneven. None clears the half-point margin in both directions under that correction. With matched receiver workloads, the effect is positive in both layouts across all six cases (Fig.~\ref{fig:partners}).
+
+\subsection{Why the Extra Orders Matter}
+To test whether extra commitments cause harm, we copy the usual-staffing order queue into the aided arm at the checkpoint and preserve the staffing and overload histories. At the checkpoint the aided overload set is a subset of the usual one. With equal due work and nonnegative spillovers, Eq.~\eqref{eq:update} preserves that ordering at each step. No shop gains overload from aid in any matched-queue trial. The example’s closing effects become $-3.05$~pp and $-5.99$~pp. Partner placement still changes the size of the benefit.
+
+We next concentrate each order’s work into its first three eligible service steps, starting on its due date. We conserve each order's total planned work by rescaling its active per-step load. In the staggered exemplar the closing changes become $+0.97$~pp and $-1.80$~pp. The staggered cases still reverse in all tested sizes and openings. With a single deadline, both layouts show benefit in all tested sizes and openings under finite service. Both models use the same offered workload. Its placement in time changes which overload persists at closing.
+
+\subsection{Alternative placement and workload boundary}
+Rotating one group’s late-network labels with shop workloads fixed produces two isomorphic layouts with degree four and eight cross-group links. The aided shop has zero cross-group partners in one layout and four in the other. Some within-group edges also move. All six configurations reverse by family-adjusted intervals. Fig.~\ref{fig:boundary} varies the group workload gap and work per order across 18 settings, using 8,192 paired worlds per cell.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{placement-boundary.pdf}
+\caption{Workload sensitivity of closing overload. Signs are shown for the aided shop linked within its group, then across groups. Blue marks a reversal. A question mark indicates a pointwise interval including zero.}
+\label{fig:boundary}
+\end{figure}
+
+\subsection{Outcome-blind test on new late maps}
+We generated 48 new pairs of late maps before evaluating their outcomes. Within each community we start from a degree-four ring and perform $3N/2$ valid degree-preserving edge switches. For the eight cross links, we remove four local edges in each group. Two or four of the removed edges touch the worker on the originating side. On the receiving side the removed edges have disjoint endpoints. We swap the receivers on the worker's incident cross links and the corresponding links paired with them. We retain connected pairs, with eight pairs per combination of swap count and opening (16-shop ring, 16-shop mesh, or 32-shop ring). The graphs share each node's degree, each node's cross degree, and every within-group link within a pair.
+
+Each pair uses staggered deadlines and 16,384 new paired worlds. Half of the receiving group has a $+0.16$ late-work offset and half $-0.16$. We compare aligning busier shops with the worker in map A and quieter shops in map B against shuffling the same offsets across receiver identities. Each assignment uses both service rules. A confirmed flip requires both intervals to exclude zero on opposite sides. A practical flip requires both intervals to clear $\pm0.5$~pp. The Bonferroni family includes 576 quantities across all four conditions and 48 pairs, counting the two effects and their paired difference.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{holdout-reversals.pdf}
+\caption{A counts reversals in the 24 four-swap pairs under all four conditions. B shows closing effects for all 48 aligned pairs under three-step service. Shading marks opposite signs and dashed lines mark $\pm0.5$~pp. Counts use family-adjusted Monte Carlo intervals.}
+\label{fig:holdout}
+\end{figure*}
+
+With aligned workload and four swaps, 23 of 24 pairs reverse under persistent service and all 24 reverse with three-step service (Fig.~\ref{fig:holdout}). Eight finite-service pairs clear both sides of the practical margin, all at 16 shops. With shuffled workloads, 7 of 24 and 11 of 24 four-swap pairs reverse, respectively. Two shuffled finite-service pairs clear the margin. The cohort with two cross-group neighbors at the aid site yields zero confirmed reversals in this comparison. Under finite service both maps benefit in every two-swap pair, even though aligning the busier shops with the worker improves the effect in all 24. The count comparison samples different focal degrees and local arrangements. It measures where reversals occur in the declared design. The matched comparisons within each pair isolate the assigned cross-group partners.
+
+\subsection{Same-map swaps and background workload sensitivity}
+The two- and four-swap cohorts above also differ in the worker's cross-group degree. To isolate partner exchanges on the same maps, we reuse all 24 four-swap pairs with aligned workloads and three-step service and generate all six intermediate two-swap maps for each pair. We preserve four cross-group neighbors at the aid site, eight cross-group links, and all within-group edges. We draw 16,384 new shared worlds per map set and compare each two-swap map with both endpoints. We report whether any two-swap choice qualifies on that map set. The signs and practical counts use simultaneous intervals with 768 comparisons across the eight maps, four workload conditions and 24 sets.
+
+Additive normal background pressure and late relief can give signed inputs. We test a zero floor on background workload in both phases before applying aid. We cross that floor with the original $0.24$ mean group gap and a zero group gap, both specified before flooring. The individual receiver offsets stay fixed. The floor also changes the resulting means and variation in background workload.
+
+\begin{table}[!t]
+\caption{Same-Map Workload Sensitivity}
+\label{tab:workfloor}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Background & Input group gap & Four swaps & Any two swaps\\
+\midrule
+Signed & 0.24 & 24 / 8 & 23 / 0\\
+Signed & 0.00 & 24 / 24 & 24 / 16\\
+Floored & 0.24 & 0 / 0 & 0 / 0\\
+Floored & 0.00 & 24 / 20 & 20 / 1\\
+\bottomrule
+\end{tabular}\\[.35ex]
+{\footnotesize Counts are sign reversals / practical reversals, of 24 map sets.}
+\end{table}
+
+Under the original signed inputs, some two-swap choice reverses the sign on 23 of 24 map sets when the worker retains four cross-group partners (Table~\ref{tab:workfloor}). These two-swap effects stay short of the practical criterion at the original group gap. Equalizing the input group means preserves the full-swap sign reversal under signed inputs. With the nonnegative floor and the original group gap, none of the two- or four-swap comparisons reverses by adjusted intervals. With the floor at zero input gap, 24 map sets have a four-swap reversal and 20 have at least one two-swap reversal. 20 full swaps clear the practical threshold. The zero floor can erase the reversal or preserve it, depending on the workload gap. It also changes the mean and variation of the inputs. The threshold experiment therefore leaves a concrete question. Does the mechanism survive when every order creates positive work and work leaves a shop only after service?
+
+\section{Capacity-Limited Queues}
+\label{sec:workqueues}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{queue-through-shift.pdf}
+\caption{Staffing effects for larger batched orders in the capacity-limited model. The two vertical guides mark release steps. Lines are medians of the paired estimates across the same 36 maps. Bands show the middle half of map means. With equal group workload means, closing reports 31 reversals while average late backlog reports zero. A busier originating group reverses this pattern (34 on average and zero at closing).}
+\label{fig:workqueues}
+\end{figure*}
+
+\subsection{Positive Arrivals and Unfinished Work}
+We build a second model to answer that question. Positive work enters through arrivals, and a shop carries any unfinished work to the next step. This follows work on workload control and finite production capacity \cite{bokor2025}. Each shop has a work queue and a capacity drawn uniformly from $[0.85,1.15]$. Aid adds $0.35$ units of capacity per step at the same shop. Native work is gamma with shape eight and mean $0.85$ during the opening. A shop first serves ready work. If an order offer arrives during the first six steps (probability $0.40$ per shop-step) and the shop has $0.15$ units of spare time to prepare it, the shop books the order.
+
+During the eight late steps, each booked order joins a partner's queue once. Partner selection is uniform on the late graph using the same event-specific draw across staffing arms. Orders become eligible in two batches at steps 9 and 11, or are spread between steps 9 and 12. Each shop receives new native work $X_{it}$ and released order work $R_{it}$. Its queue evolves by
+\begin{equation}
+Q_{i,t+1} = \max(0,Q_{it}+X_{it}+R_{it}-C_i^a).
+\label{eq:queue}
+\end{equation}
+Service is the smaller of available work and capacity. Queue stocks, service, and all flows are nonnegative. We verify that every booked work unit is released once and that queued plus completed work matches the arrivals and the initial queue. The late graph now routes orders at release. In the threshold model the late links transmit overload between shops after booking. This alternative changes the physical interpretation of spillover.
+
+We draw 36 new connected graph pairs, six per cell of $N\in\{16,32,64\}$ and regular or irregular degree. The irregular maps add $N/2$ randomly selected within-group edges to both late layouts of a fresh pair. Both layouts preserve each shop's degree and cross-group degree and all within-group edges. The treated shop swaps its four cross-group partners. Native late work has mean $0.80$, with receiving-shop means optionally offset by $\pm0.18$. We test matched, aligned, and shuffled receiver assignments. A separate test varies the group gap by $\pm0.24$ while retaining the receiver offsets. Gamma order effort has shape four and mean $0.75$ or $1.50$. We also substitute the five family processing-time weights from an anonymized 100-job textile instance, scaled to the same two means by the instance's family frequencies \cite{eroglutextile2025,erogludata2025}.
+
+Each map uses 8,192 paired draws. Outcomes are the difference in average late backlog (all eight late steps), closing backlog, and total production work completed. The sign and practical counts use family-adjusted intervals, with a practical margin of $0.01$ work units per shop. This margin equals one hundredth of nominal per-shop capacity for one step. The textile comparison checks order-size variation. Service capacity, demand, staffing, and routing remain modeled inputs.
+
+\subsection{Closing Backlog and the Full Late Shift}
+With aligned receiver loads and equal group means, the smaller gamma orders give 28 of 36 mean late reversals in two batches and 27 with spread release. The corresponding textile-weighted counts are 28 and 26. For larger orders under equal group means, 31 closing reversals in each effort distribution become zero when measured by average late backlog. For larger gamma orders with a busier originating group, 34 mean late reversals become zero at closing (Fig.~\ref{fig:workqueues}). Shuffling receiver loads yields at most five mean-late reversals for gamma and three for textile-weighted effort across the release and size design. No mean-late reversal clears the practical margin on both layouts in these tests. Some closing effects do. Mean completed work increases in both layouts in the equal-mean, aligned, two-batch examples. Backlog measures outstanding work and completed work measures production.
+
+Holding booked orders fixed to the control arm yields no additional backlog at any shop or late step in the matched checks. Given identical routes and arrivals, Eq.~\eqref{eq:queue} preserves the ordering of the two initial queues under greater capacity. Endogenous bookings are therefore necessary for harm in this queue model on a fixed map. The comparison also changes what we should try to predict. Closing backlog captures the work left at one time. Average late backlog also captures work that accumulated and cleared before closing.
+
+\section{From Simulated Shops to Recorded Handoffs}
+The queue results raise two questions we can examine in a service log. Does a snapshot hide work that accumulated during the day? Do recorded changes in partners produce the same reversals when replayed under our staffing rule? We can observe the first comparison directly. The second requires a simulation.
+
+\subsection{Does the measurement window matter in a real service log?}
+The UCI incident log records 141,712 events for 24,918 IT incidents \cite{amaral}. We counted each of the 23,362 incidents with a recorded resolution once, from opening until resolution. The other 1,556 lacked a resolution time. We included work carried over from earlier days.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{incident-windows.pdf}
+\caption{Observed backlog in the UCI incident log. Each point compares the same weekday one week apart, later day minus earlier day. Diamonds mark opposite rankings. The axes count tickets, not hours of work.}
+\label{fig:incidents}
+\end{figure}
+
+We paired consecutive weeks without reuse from March 7 through May 27, 2016, comparing matching weekdays in each pair. These twelve weeks fall in the three months with the most recorded openings. We divided unresolved ticket-minutes between 09:00 and 17:00 by 480 and compared that mean with the count at 17:00. The hours are analysis choices. Staff schedules were unavailable.
+
+The two measures agreed on the busier day in 28 of 30 comparisons (Fig.~\ref{fig:incidents}). April 27 averaged 23.7 more unresolved tickets than April 20 but ended with 11 fewer. May 27 averaged 34.5 fewer than May 20 but ended with 17 more. Excluding reopened incidents still gave two disagreements. Moving the window to 08:00--16:00 gave zero and moving it to 10:00--18:00 gave two. Using formal closure instead of resolution at the original hours gave one disagreement for the same cases and zero for all cases.
+
+Tickets can span several days. Missing resolutions and incomplete history at the start of the log can affect counts. This comparison shows that rankings sometimes depend on the observation window. It cannot identify a staffing effect or validate the simulated partner swaps.
+
+\subsection{Who takes the next ticket?}
+The incident log also records changes in the team responsible for a ticket \cite{amaral}. We ordered each ticket's events by update counter and counted a handoff when the team changed and the reassignment count rose. We excluded unknown teams, ambiguous counters and backward timestamps. A recorded change can skip intermediate steps.
+
+First we tested whether knowing the sender helps predict the receiver. Using each ticket's first qualifying handoff, we predicted the next month's destination from the sender's most frequent destination in the previous month. For an unseen sender we used the overall favorite excluding the sender itself, also our baseline. In April the sender rule got 795 of 2,716 right versus 676 for the baseline. In May the advantage shrank to 861 versus 855 of 2,727. The value of knowing the sender varied even within this organization.
+
+\subsection{Testing the staffing rule on recorded networks}
+We then used all qualifying handoffs to build monthly directed networks. A link required at least two distinct tickets that month. For example, in March teams 6 and 57 each sent two tickets to teams 5 and 21, respectively. In April those counts fell to zero and one. The crossed routes, 6 to 21 and 57 to 5, rose from zero and one to four and two. This looks like a partner swap at our cutoff. It need not reflect a deliberate change in policy.
+
+We found 12 such patterns from March to April and ten from April to May. Requiring three tickets reduced those counts to two and four. We simulated the two-ticket set. Starting from March (65 teams, 420 links) or April (62 teams, 385 links), we replaced only the two directed links in each pattern. Each team kept its incoming and outgoing link counts. Patterns can share teams and links.
+
+We gave each sender the worker in turn, yielding 44 tests. We used the queue model in Section~\ref{sec:workqueues} with two releases, equal native workload means and both order sizes. Teams without outgoing links could receive work but could not book orders. We routed orders in proportion to the earlier ticket counts, keeping the same probability when replacing a destination. We also tested uniform routing. Each test shared 8,192 paired draws across layouts and rules. We adjusted 95\% Monte Carlo intervals across 1,056 estimates, covering both staffing effects and their paired difference under each routing rule, order size and outcome.
+
+\begin{table}[!t]
+\caption{Sender Tests With a Detectable Change in Staffing Effect}
+\label{tab:handoff}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Routing & Order size & Mean & Closing & Reversals\\
+\midrule
+Frequency & 0.75 & 16 & 15 & 0\\
+Frequency & 1.50 & 18 & 19 & 0\\
+Uniform & 0.75 & 23 & 22 & 0\\
+Uniform & 1.50 & 24 & 24 & 0\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{\columnwidth}{\scriptsize Each row uses the same 44 sender tests. Mean and closing count paired differences whose adjusted intervals exclude zero. Reversals require opposite staffing effects with both intervals excluding zero for at least one outcome.}
+\end{table}
+
+Changing partners sometimes changed how much the worker helped or hurt (Table~\ref{tab:handoff}). With frequency routing, 20 of 44 sender tests showed a detectable change for at least one outcome and size. With uniform routing, 26 did. The largest absolute estimated change was 0.00137 work units per team, small relative to the 0.01 scale used in Section~\ref{sec:workqueues}. Two uniform comparisons had opposite point estimates. Neither established a reversal after accounting for simulation uncertainty. Giving both staffing arms the same bookings again eliminated additional backlog from aid.
+
+The synthetic queue experiment exchanged four partners at one site and deliberately aligned receiver loads. Here each sender exchanged one partner without that alignment. We cannot attribute the difference to network structure alone.
+
+\subsection{How many partners must change?}
+The earlier comparison left two explanations open. We changed fewer partners on the recorded networks, and the replacement teams had no systematic difference in native arrivals. We now vary those factors together.
+
+The 44 sender tests reduce to 24 distinct combinations of sender and month. For each we chose a largest set of exchanges supported by the adjacent months with no repeated receivers. Only three sets allowed two simultaneous exchanges. The others allowed one. We added randomly ordered, degree-preserving exchanges until we had four per sender, or three for the one sender with only three partners. We tested every subset in each pool against its unchanged graph. One exchange changes one destination for the aided sender and one for another sender.
+
+We assigned each original receiver a mean late workload of $0.80-d$ and its potential replacement $0.80+d$. Other teams retained $0.80$. These simulated arrivals exclude transferred orders. We fixed the assignments across subsets, keeping the total expected native work constant. The receiver gap $2d$ ranged from zero to 1.20 in nine steps. We tested both routing rules, both order sizes and both backlog measures with 16,384 shared draws per sender-month. We adjusted the intervals across all 27,072 staffing estimates. A reversal requires opposite signs with both intervals excluding zero.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{handoff-grid.pdf}
+\caption{Number of sender-months with a reversal among the same 23 that allowed four exchanges. Each cell counts a sender once if any subset of that size reversed either outcome for either order size. Different subsets can qualify at adjacent cells. The routing graphs come from the log. The larger exchanges and receiver workloads are hypothetical.}
+\label{fig:handoffgrid}
+\end{figure}
+
+With equal native means we found no reversals. Keeping only exchanges supported by the log left 27 selected single exchanges and three compatible pairs. With uniform routing, the smallest tested gap showing a reversal was 0.72 for either one or two exchanges. This means original receivers averaged 0.44 units per step and replacements 1.16. Under frequency routing, one exchange reversed the effect at a gap of 0.96 (0.32 versus 1.28). The higher loads exceed nominal capacity. The log does not establish that these teams faced such loads.
+
+Allowing constructed exchanges lowered the smallest qualifying gap. With uniform routing, one exchange first qualified at 0.36 and two through four at 0.12. Frequency routing gave 0.24 for each count (Fig.~\ref{fig:handoffgrid}). Only 13 of 24 sender-months reversed anywhere in the grid. A larger gap did not always preserve a reversal. These are minima among tested combinations, not thresholds for the organization.
+
+We repeated four selected examples with full queue replays and 32,768 fresh paired draws each, adjusting across eight staffing effects. We chose the smallest gap, the fewest exchanges with the smallest gap, and the smallest gap for each routing rule among recorded exchanges. All four reversed again. For example, using March team 76 and uniform routing at gap 0.72, replacing its destination 28 with 54 moved the worker's effect on closing backlog from $-0.00036$ to $+0.00087$ units per team for smaller orders. None of the 1,243 sign reversals in 25,344 dependent comparisons cleared the 0.01 margin on both sides. The example shows how a verdict near zero can change without a large operational consequence.
+
+\section{Do the Reversals Survive Observed Ticket Volumes?}
+\label{sec:intake}
+\subsection{Replacing assigned workload gaps with recorded intake}
+Our workload sweep deliberately sent orders to busier partners. Did the receiving teams actually differ in that direction? Consider the March exchange from team 28 to 54 above. Team 28 received 165 initial tickets and team 54 received 79. The proposed replacement was quieter by this measure. For that same example, the simulated staffing effects on closing backlog became $+0.00405$ and $+0.00307$ units per team. The earlier reversal disappeared.
+
+We assigned each incident once, to its team at the earliest recorded update, using the month of opening \cite{amaral}. We excluded unknown initial teams and teams outside the monthly graph. This retained 8,387 of 8,995 March openings and 7,691 of 7,934 April openings. Counting only initial assignments keeps transfers out of the background input. Team 70 took 52\% and 55\% of retained intake, respectively. Equal service capacities are a strong assumption under such uneven demand.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.96\textwidth]{observed-intake.pdf}
+\caption{Observed ticket volume and simulated effects. A ranks teams separately each month. B shows the March exchange from team 54 to 24 for sender 72 with larger orders. The two confirmed examples use raw intake with uniform routing and intake per assignee with frequency routing. Bars show adjusted intervals from fresh draws. Dashed lines mark the practical margins. Each comparison crosses zero well inside the band.}
+\label{fig:intake}
+\end{figure*}
+
+We tested two proxies for each team's share of incoming work. The first used its initial ticket count. The second divided that count by the number of distinct assignee IDs seen on that team during the month, with a minimum divisor of one. We scaled each profile to a network mean of 0.80 work units per late step. This preserves ratios within a profile. It does not convert tickets into labor hours. The log gives no shift roster, service effort or randomized staffing assignments. We kept the original simulated opening, capacities and booking mechanism so that only the relative rates of late background work changed.
+
+\subsection{How often did the decision change?}
+We tested all 44 single exchanges identified in the log, three combinations of two compatible exchanges, and 322 alternatives containing constructed routes. Each used both workload profiles, two routing rules, two order sizes and two outcomes. Including unchanged graphs gives 6,288 staffing estimates. We used 16,384 matched draws per sender-month and simultaneous 95\% Monte Carlo intervals with a Bonferroni correction over these estimates.
+
+\begin{table}[!t]
+\caption{Reversals Using Observed Intake Profiles}
+\label{tab:intake}
+\centering
+\footnotesize
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Exchanges & Input & Tests & Sign & Practical\\
+\midrule
+Recorded & Tickets & 376 & 2 & 0\\
+Recorded & Per assignee & 376 & 8 & 0\\
+Constructed & Tickets & 2,576 & 52 & 0\\
+Constructed & Per assignee & 2,576 & 49 & 0\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{\columnwidth}{\scriptsize Recorded means both replacement routes appeared in the following month under the two-ticket rule. Constructed includes at least one hypothetical exchange. Tests reuse routes and draws. Sign and practical counts require opposite intervals beyond zero and $\pm0.01$, respectively.}
+\end{table}
+
+All ten sign reversals among the 752 recorded-pattern comparisons involved the same sender, team 72 in March, across four partner exchanges (Table~\ref{tab:intake}). We reran all ten with the full queue simulator on 65,536 fresh paired draws, adjusting across 20 estimates. All ten repeated. For example, team 72 switched from team 54 (79 initial tickets) to team 24 (298). With raw intake, uniform routing and larger orders, the worker reduced closing backlog by 0.00086 units per team before the swap and increased it by 0.00117 afterward (Fig.~\ref{fig:intake}). These are related comparisons from one network.
+
+Across all 5,904 comparisons, none cleared the original practical margin on both sides. Even halving the margin to 0.005 yielded none. At 0.001, 19 constructed comparisons qualified and no recorded pattern did. These smaller margins are sensitivity checks. The study's 0.01 criterion is one percent of one step's nominal capacity per team, without an observed business cost attached.
+
+\subsection{Could a single worker move the network average enough?}
+The size of the network matters to this test. A practical reversal requires an effect below $-0.01$ on one map and above $+0.01$ on the other. The two effects must therefore differ by more than $0.02$ work units per team.
+
+Let $K$ count the extra orders booked by the aided sender, $p$ the share of its routing probability assigned to changed links, $s$ the mean order size and $N$ the number of teams. If $D$ and $D'$ are the expected staffing effects on backlog before and after the exchange, then
+\begin{equation}
+ |D'-D|\leq \mathrm{E}[K] \, p\, s/N.
+ \label{eq:ceiling}
+\end{equation}
+To see why, pair the two staffing runs on each map. The aided sender keeps its own incoming routes and its capacity gain is the same on both maps. The other teams differ between staffing runs only through extra bookings from this sender. Unchanged destinations contribute the same difference on both maps. At the changed destinations, each extra work unit can add between zero and one unit to outstanding work at any step by Eq.~\eqref{eq:queue}. The two maps route the same extra units. Their contributions thus differ by at most the total extra work routed through the changed slots. Taking expectations gives Eq.~\eqref{eq:ceiling} for both the closing value and the late average, since booking is independent of the route and order size.
+
+In one million independent simulated openings the mean of $K$ was 0.974. Since $0\le K\le6$, a one-sided 95\% Hoeffding upper limit \cite{hoeffding1963} is $0.973673+6\sqrt{\log(20)/(2\cdot10^6)}$, about 0.981. The same limit applies to all maps because the sender's opening rule is common. Substituting it into Eq.~\eqref{eq:ceiling} puts the largest bound for the recorded patterns at 0.00755, well below 0.02. Of 1,476 layout changes crossed with routing rules and order sizes, only four constructed cases escape this bound. This calculation depends on one-time transfers and a single extra worker. It does not apply to the threshold model, where pressure can spread repeatedly.
+
+\section{Testing Early Decisions at Equal Cost}
+\label{sec:budget}
+We now return to the original threshold model and fix the target to closing overload in Eq.~\eqref{eq:effect}. This keeps the inference question tied to a single definition of the outcome. We ask what the opening reveals and whether partially running more worlds is a good use of the simulation budget.
+
+\subsection{What the opening history identifies}
+Within each staffing arm, the two graph futures in Table~\ref{tab:effects} share all observed states, orders and draws through step 8. Any statistic $X$ of that history thus has the same distribution in both futures. If the two futures are equally probable and their signs are opposite, a classifier $g(X)$ forced to choose one sign has balanced accuracy $1/2$. Increasing the number of early histories leaves the information unchanged. Observing the future graph or a post-deadline state changes the information set. Delayed outcomes and misspecified network exposures pose related identification questions in empirical studies \cite{bugni2026,auerbach2026,schroeder2026}.
+
+\subsection{Comparing Four Estimators}
+When the scenario is fixed, the opening can still help predict individual outcomes. We evaluate four ways of using a fixed simulation budget. A 36,736-update block buys 82 complete pairs or 112 pairs through step 8 with 42 subsequent finishes. Each pair is charged for updates to both staffing arms. Continuation estimates use a frozen forecast for every started pair and correct its error with the observed residuals.
+
+\begin{itemize}
+\item \emph{Full runs} average the completed pairs' closing outcomes.
+\item \emph{Uniform} samples finishes without replacement with equal probabilities.
+\item \emph{Shop states} ranks starts by predicted squared error. It samples from four strata with different completion counts and weights the residual correction by the population share of each stratum.
+\item \emph{States plus links} adds information on due work and neighbors to the stratification. This method receives the planned late graph.
+\end{itemize}
+
+Forecast and residual models were trained on separate ring-only runs with a single deadline. The configurations held out from fitting use a ring with staggered deadlines or a mesh with a single deadline. Each is tested under five workload, aid, rain and fatigue regimes with 18 trial seeds. A separate 16,384-pair reference supplies the comparison decision. The descriptive counts pool 180 case--trial decisions per method and budget. Methods share simulated events across comparable trials.
+
+An approximate 95\% block-\(t\) interval wholly above \(+0.5\)~pp certifies harm, one wholly below \(-0.5\)~pp certifies benefit, and one wholly inside the band certifies an effect within the margin. Other decisions are unresolved. The simulations estimate reference means, so reported coverage of the reference point is an empirical diagnostic under this design.
+
+\begin{table}[!t]
+\caption{Correct Decisions at the Same Simulation Cost}
+\label{tab:budget}
+\centering
+\footnotesize
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Updates & Full & Uniform & States & + Links\\
+\midrule
+146,944   &\textbf{145}&133&124&133\\
+293,888   &\textbf{165}&161&159&159\\
+587,776   &\textbf{177}&168&172&172\\
+1,175,552 &\textbf{180}&178&177&179\\
+\bottomrule
+\multicolumn{5}{@{}l@{}}{\scriptsize Out of 180 per method. Remaining decisions were unresolved.}
+\end{tabular}
+\end{table}
+
+Full runs resolve more decisions correctly and have lower mean absolute error at all four budgets (Table~\ref{tab:budget}, Fig.~\ref{fig:budget}). At 293,888 updates, both full and link-based intervals cover the reference point in 171 of 180 trials. Full runs resolve six more cases correctly. Every remaining decision in the table is unresolved. No method issued a wrong verdict against this reference. This comparison counts simulated shop updates. Feature computation and 4,816,896 one-time fitting updates are outside the decision budget. Active inference, fixed-size label collection, and truncated policy evaluation provide closely related precedents \cite{zrnic2024,wu2026,skalnes2026,poiani2023}.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{budget-error.pdf}
+\caption{Mean absolute error against the high-precision reference across the 180 case--trial combinations at each budget. Full runs have lower error even at the budget where link-informed selection ties it on reference coverage.}
+\label{fig:budget}
+\end{figure}
+
+\subsection{Measuring Runtime}
+We profiled the original equal-update estimators on two cases with 293,888 shop updates per decision. On the test machine, with prepared environmental draws and 15 repetitions per method per case, median elapsed times were 5.84--5.93~ms for full runs, 7.50--7.56~ms for uniform completion, 8.48--8.50~ms for shop-state selection, and 8.58--8.60~ms with links. The timed region includes simulation, features, allocation and interval calculation. The median one-time forecast fitting cost was about 267~ms. This diagnostic measures computation under one implementation and does not price field inspections.
+
+\section{When Is an Early Forecast Worth Using?}
+\label{sec:limits}
+The equal-update comparison favors full runs. To see whether a stronger forecast could change that choice, we calculate how much closing uncertainty a checkpoint would need to remove before uniform completion saves work.
+
+\subsection{Equal-Cost Condition for Uniform Completion}
+A frozen forecast $P$ of the closing effect $Y$ is available after $s$ steps. For $n$ independent starts and $m$ uniform finishes, the estimator $\bar{P}_n+\overline{(Y-P)}_m$ has variance
+\begin{equation}
+\operatorname{Var}(\widehat\mu)=
+ \frac{\operatorname{Var}(Y)}{n}
+ +\left(\frac{1}{m}-\frac{1}{n}\right)\operatorname{Var}(Y-P).
+\label{eq:variance}
+\end{equation}
+This follows by separating shared and unshared observations in the two sample means. A block with $k$ full pairs has the same cost when $sn+(H-s)m=Hk$. Using $r=1-\operatorname{Var}(Y-P)/\operatorname{Var}(Y)$, Eq.~\eqref{eq:variance} is smaller than $\operatorname{Var}(Y)/k$ exactly when
+\begin{equation}
+ r>\frac{sn}{Hk}.
+ \label{eq:threshold}
+\end{equation}
+Every split with extra starts has $n>k$ and therefore needs $r>s/H$. This specializes known multifidelity cost and variance tradeoffs to the shared-checkpoint paired target \cite{peherstorfer2016,rex2026}.
+
+The ridge forecasts in Fig.~\ref{fig:frontier} were refitted using only observations available at steps 4, 6, 8, 10 and 12. The link-informed version sees neighbors already active at that step. Across ten budget cases, the best fitted forecast at step 8 removes 24.0\% of pair-level variance. The tested 112/42 split requires 78.0\%. By step 12, the best observed result is 56.2\%, while any uniform split needs over 85.7\%. The thresholds apply to uniform completion with a fixed forecast.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{forecast-frontier.pdf}
+\caption{Strongest fitted and conditional-mean forecasts among ten budget cases versus break-even thresholds. The light band extends from the best ideal point estimate to the largest approximate one-sided upper limit. At steps 8--12, all estimated upper limits lie below the floor for any uniform split.}
+\label{fig:frontier}
+\end{figure}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{paid-observations.pdf}
+\caption{A shows how many of the 24 scoreable ring regimes can be resolved by inspection alone. Four graph facts leave the service rule hidden. B scores 500 mesh case--trial decisions at budget 512 under three hypothetical prices per inspection. Remaining budget is used for complete rollouts when the pilot envelope remains ambiguous.}
+\label{fig:observation}
+\end{figure*}
+
+\subsection{Conditional uncertainty from repeated futures}
+For a specified scenario and complete history $X$, $P^*(X)=\mathrm{E}[Y\mid X]$ minimizes squared prediction error. Its remaining variance is $\mathrm{E}[\operatorname{Var}(Y\mid X)]$. We estimate that term using 32 independent continuations from each of 2,048 independent prefixes per case and step. The oracle receives the full simulated prefix and the actual future regime. We use a cluster-delta approximation across prefixes with a Bonferroni correction over 52 upper-limit comparisons.
+
+At steps 8, 10 and 12, the largest approximate upper limits in the ten budget scenarios are 52.6\%, 57.6\% and 68.9\%, below the corresponding $s/H$ floors. A few early oracle scenarios could benefit from a different split. Even under the best continuous start/finish allocation, the estimated fixed-budget variance improvement is under one percent in the strongest of those ten scenarios.
+
+In the mixing-level comparison we reveal the future graph to the oracle. At step 8, the ideal forecasts remove an estimated 53.9\% with mostly local links and 61.4\% with cross-group links. The floor is 57.1\%. Write $c=s/H$, $x=n/k$ and $y=m/k$. The variance ratio is $r/x+(1-r)/y$ subject to $cx+(1-c)y=1$. When $r>c$ its minimum over continuous allocations is
+\begin{equation}
+ \left(\sqrt{rc}+\sqrt{(1-r)(1-c)}\right)^2 .
+\end{equation}
+For $r\le c$ the optimum subject to $x\ge 1\ge y$ is full runs. The cross-group point estimate implies just 0.19\% lower variance under ideal prediction and optimized continuous allocation at fixed update cost.
+
+\section{Inspecting Future Links and Service}
+\label{sec:observations}
+
+\subsection{Finite information test}
+The opening can remain ambiguous even when we simulate it many times. Inspecting a future link or service rule gives information that those extra openings lack. To test its value, we use the strict partner experiment to define a family of possible futures. We allow four cross-group partner exchanges to be chosen independently and combine all 16 layouts with two service rules, giving 32 equally likely regimes. The first eight steps agree across regimes. In each of four graph queries the observer learns whether one specified partner link will be active. A fifth query reveals the service rule. Queries are exact. Counting each shop's links alone gives the same answer across this family.
+
+The policy uses a frozen bank of 8,192 simulated ring prefixes, with paired outcomes for all regimes. Computing it reuses the opening and spends 1,638,400 paired steps, around 117,029 completed-pair equivalents. On queried candidates it takes the envelope of simultaneous pilot intervals and issues a decision only when every compatible interval supports the same verdict. We use a finite binary decision tree that maximizes the number of unambiguous cases and prefers smaller ambiguous branches on ties. Adaptive querying for equivalence-class identification is established \cite{golovin2010}. Our target is the closing verdict under this simulated partial-information set.
+
+We score the frozen policy against 24,576 new paired runs per regime in a ring and in a mesh opening. Both use staggered deadlines. The mesh checks transfer of the ring pilot without fitting it again. Of the 32 reference cases, 24 are scoreable for the ring and 25 for the mesh. Cases with ambiguous reference intervals are excluded from the verdict denominator.
+
+\subsection{Inspection and rollout tradeoff}
+Up to three fields resolve zero cases by inspection alone under the frozen bank. All four graph fields without service resolve six of the scoreable reference cases in each opening. Allowing graph and service queries resolves eight with a cap of four and fifteen with a cap of five in each opening. These counts measure what this bank can certify in the declared family. The remaining possible outcomes can still disagree or straddle the practical margin.
+
+We charge an exact probe as 4, 16, or 64 completed pairs in a transparent sensitivity analysis. These prices are hypothetical. At each decision budget, both random and targeted inspection may spend the remaining budget on full rollouts after using at most two or five probes. We compare with full rollouts and forecast-corrected uniform completion. Every rollout samples the actual regime through a simulator that keeps the regime label hidden from the estimators. The uniform forecast uses opening features and is trained on the same bank.
+
+At a budget of 512 pairs with price 16, the two-query targeted policy gives 67 correct decisions out of 480 scoreable ring trials and 64 out of 500 mesh trials, versus 69 and 67 with full rollouts. With five queries allowed, the corresponding results are 302 and 302. Random and targeted query orders have the same verdict counts on the tested budgets and prices. At that price and budget, targeting uses about 0.1 fewer probes per trial. The gain comes mainly from gaining access to the missing facts with an existing bank. The one-time bank cost greatly exceeds a single decision budget. End-to-end savings would require separate tests with new families, measured prices and noisy queries.
+
+\section{Discussion}
+\label{sec:related}
+Network studies link congestion and intervention effects to structure, timing and susceptibility \cite{akamatsu2003,zelbi2026,park2026,mooij2026,hsiao2026,tanase2026}. Paired draws and forkable simulations are established \cite{ferdous2026,li2026,buffalo2026}. ELSEWHERE uses these controls to isolate who connects to whom when commitments come due, with the aided site and every link count held fixed. Equal bookings test why harm is possible. Changing the release schedule and measuring backlog over time test when that harm matters to a decision.
+
+The discovery setting comes from an exploratory grid and fresh confirmation draws. The synthetic holdout maps were generated without outcome screening. The handoff tests use changes selected retrospectively from two month-to-month transitions. Both models use one staffing increment and specified routing and admission rules. The intervals quantify simulation uncertainty within a map and workload setting. The practical margins are modeling choices. The reversal counts describe only the tested layouts and workloads. Inspection uses exact answers, hypothetical prices and a precomputed bank. A field evaluation requires observed arrivals, service, routing and order acceptance, with explicit treatment of carryover \cite{wen2025}.
+
+\section{Conclusion}
+In the opening replay, the worker brought four shops back within capacity. The network also accepted three more orders. Those orders explain why an encouraging opening can be misleading. Holding bookings fixed removed the possibility of harm under both models' rules.
+
+Following the orders changed the question. First we had to decide which outcome mattered. A closing count can miss pressure earlier in the shift. Then we had to decide how large a change mattered. On networks with recorded intake patterns, a sign could reverse even when too little extra work moved to clear the practical margin. A staffing recommendation would need evidence on actual service time, bookings and costs.
+
+For the original goal of predicting closing overload, finishing the simulations gave the most correct decisions at every tested budget. An early forecast becomes useful only if it can recover enough of what happens after the checkpoint to justify its cost.
+
+\section{Reproduction}
+The accompanying README links the replay, saved estimates and reproduction scripts. The replay illustrates one selected threshold-model shift. The queue and incident studies use separate scripts. The intake study includes team-level aggregates, all comparisons and fresh confirmation runs. The raw public log is available from UCI \cite{amaral}.
+
+\input{ELSEWHERE-references}
+\end{document}

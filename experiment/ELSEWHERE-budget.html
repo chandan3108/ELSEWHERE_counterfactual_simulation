@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELSEWHERE — The same start, two endings</title>
+<style>
+:root{color-scheme:light;--ink:#192d2a;--muted:#536664;--green:#196551;--line:#d9e3db;--paper:#f4f6f0;--mono:ui-monospace,"SF Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.5 "Avenir Next",Inter,system-ui,sans-serif}
+header{background:#183832;color:#fff}
+.wrap{width:min(1180px,calc(100% - 56px));margin:auto}
+header .wrap{min-height:55px;display:flex;align-items:center;justify-content:space-between}
+header strong{letter-spacing:.15em}
+header a{color:white;text-underline-offset:.2em}
+main{padding:22px 0 35px}
+h1,h2,h3,p{margin:0}
+h1{font:500 clamp(32px,5.6vw,58px)/1.02 Georgia,serif;letter-spacing:-.04em}
+h2{font-size:23px;letter-spacing:-.025em}
+h3{font-size:15px}
+.lead{color:var(--muted);margin:7px 0 15px}
+a{color:var(--green)}
+button,select,input{font:inherit}
+button,select{cursor:pointer;min-height:35px;background:#fff;color:var(--ink);border:1px solid #b9c9bf;border-radius:6px;padding:6px 10px;white-space:nowrap}
+button:hover,button[aria-pressed="true"]{background:#e4efe9}
+button.primary{background:#1a604e;color:#fff;border-color:#1a604e;font-weight:750}
+button.primary:hover{background:#154c3e}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #397d6a;outline-offset:3px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;min-width:0;padding:12px 15px}
+.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(265px,1fr);gap:12px}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.controls input{flex:1;min-width:78px;accent-color:var(--green);margin-inline:6px}
+.step{font:650 12px/1.2 var(--mono);white-space:nowrap}
+canvas{display:block;width:100%;height:227px;margin:7px 0 4px}
+.legend{display:flex;flex-wrap:wrap;gap:5px 14px;color:var(--muted);font-size:12px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:13px;height:3px;border-radius:2px}
+.decisions{display:grid;align-content:start;gap:9px}
+.choice{display:flex;gap:6px;flex-wrap:wrap}
+.ending{padding:6px 8px;border:1px solid #dce4dc;border-radius:6px}
+.ending p{color:var(--muted);font-size:12px}
+.ending strong{font-size:18px}
+#guess-note{font-size:12px;color:var(--muted);min-height:18px}
+.section{margin-top:21px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.table-wrap{overflow:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;min-width:630px;text-align:left}
+th,td{padding:7px 12px 7px 0;border-bottom:1px solid var(--line);white-space:nowrap;font-size:13px}
+thead th{color:var(--muted);font-size:12px}
+td{font-family:var(--mono);font-size:12px}
+#budget-canvas{height:202px}
+.detail{color:var(--muted);font-size:13px;margin-top:8px}
+.detail a{margin-left:4px}
+.output{font-size:13px;color:#43584e;margin-top:6px}
+.budget-choice{margin-top:10px}
+#budget-description{margin-top:4px}
+@media(max-width:780px){.wrap{width:calc(100% - 28px)}.grid{grid-template-columns:1fr}.decisions{grid-template-columns:1fr 1fr}.decisions h3,.choice,#guess-note{grid-column:1/-1}}
+@media(max-width:480px){.wrap{width:calc(100% - 18px)}.card{padding:10px 11px}.controls input{order:2;flex-basis:100%}canvas{height:189px}#budget-canvas{height:182px}}
+</style>
+<body>
+<header><div class="wrap"><strong>ELSEWHERE</strong><a href="ELSEWHERE.html">Shop simulation</a></div></header>
+<main class="wrap">
+  <h1>The same start, two endings</h1>
+  <p class="lead">Both futures show the same shops, workloads, and orders through the early checkpoint. Make a call, then let them finish.</p>
+  <section class="grid" aria-label="Matched futures experiment">
+    <div class="card">
+      <div class="controls">
+        <button class="primary" type="button" id="play">Play</button>
+        <button type="button" id="reveal">Reveal endings</button>
+        <button type="button" id="reset">Back to checkpoint</button>
+        <input type="range" id="step" min="0" max="13" value="7" aria-label="Simulation step">
+        <span class="step" id="step-status"></span>
+      </div>
+      <canvas id="timeline" role="img" aria-label="Average overload effect in two worlds"></canvas>
+      <div class="legend"><span><i style="background:#a95236"></i>Future A</span><span><i style="background:#146551"></i>Future B</span><span>Below zero means aid helped.</span></div>
+    </div>
+    <div class="card decisions">
+      <h3>Your verdict at the checkpoint</h3>
+      <div class="choice" role="group" aria-label="Your verdict">
+        <button type="button" data-guess="Helps" aria-pressed="false">Helps</button>
+        <button type="button" data-guess="Harms" aria-pressed="false">Harms</button>
+        <button type="button" data-guess="Unclear" aria-pressed="false">Unclear</button>
+      </div>
+      <p id="guess-note" aria-live="polite">The same early evidence is available for both futures.</p>
+      <div class="ending"><p id="end-name">Future A</p><strong id="end-effect"></strong><p id="end-verdict"></p></div>
+      <div class="ending"><p id="continue-name">Future B</p><strong id="continue-effect"></strong><p id="continue-verdict"></p></div>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="budget-title">
+    <h2 id="budget-title">How much simulation is enough?</h2>
+    <p class="lead" id="summary"></p>
+    <div class="card">
+      <div class="card-head">
+        <h3>Compare methods at equal budgets</h3>
+        <label for="metric">Measure <select id="metric">
+          <option value="correct">Correct verdicts</option>
+          <option value="unclear">Unclear verdicts</option>
+          <option value="coverage">Reference within interval</option>
+          <option value="error">Mean absolute error</option>
+        </select></label>
+      </div>
+      <canvas id="budget-canvas" role="img" aria-label="Decision performance versus number of shop updates"></canvas>
+      <div id="methods-key" class="legend"></div>
+      <div id="budgets" class="choice budget-choice" role="group" aria-label="Choose a computation budget"></div>
+      <p class="detail" id="budget-description"></p>
+      <div class="table-wrap" tabindex="0" aria-label="Matched-budget results table">
+        <table aria-label="Method results for the selected number of shop updates">
+          <thead><tr><th scope="col">Method</th><th scope="col">Correct</th><th scope="col">Wrong</th><th scope="col">Unclear</th>
+              <th scope="col">Coverage</th><th scope="col">Mean error</th></tr></thead>
+          <tbody id="budget-table"></tbody>
+        </table>
+      </div>
+      <p class="detail" id="overhead"></p>
+      <p class="detail" id="threshold"></p>
+      <p class="detail"><a href="BUDGET.md">Read the study notes</a> · <a href="budget-results.json">Open the numerical results</a></p>
+    </div>
+  </section>
+</main>
+<script id="data" type="application/json">{"uniformThreshold":0.7804878048780487,"matched":{"end":{"series":[[-0.0138092041015625,-0.014206274138991977,-0.013412134064133023],[-0.038501739501953125,-0.03923530601543641,-0.03776817298846984],[-0.06309127807617188,-0.0640573947017263,-0.06212516145061744],[-0.08282470703125,-0.08392724289529768,-0.08172217116720232],[-0.09419631958007812,-0.09535743266083935,-0.0930352064993169],[-0.09896469116210938,-0.10017375206800574,-0.097755630256213],[-0.09973526000976562,-0.10096780891277081,-0.09850271110676044],[-0.09965133666992188,-0.10088660822531834,-0.09841606511452541],[-0.0393218994140625,-0.04043576977658301,-0.03820802905154199],[-0.00726318359375,-0.008401873262801729,-0.006124493924698271],[0.01129913330078125,0.010078462733777608,0.012519803867784892],[0.02484893798828125,0.0235403470013207,0.0261575289752418],[0.034397125244140625,0.03302545188610332,0.03576879860217793],[0.04205322265625,0.04062195169819317,0.04348449361430683]],"verdict":"Harms"},"continue":{"series":[[-0.0138092041015625,-0.014206274138991977,-0.013412134064133023],[-0.038501739501953125,-0.03923530601543641,-0.03776817298846984],[-0.06309127807617188,-0.0640573947017263,-0.06212516145061744],[-0.08282470703125,-0.08392724289529768,-0.08172217116720232],[-0.09419631958007812,-0.09535743266083935,-0.0930352064993169],[-0.09896469116210938,-0.10017375206800574,-0.097755630256213],[-0.09973526000976562,-0.10096780891277081,-0.09850271110676044],[-0.09965133666992188,-0.10088660822531834,-0.09841606511452541],[-0.07219314575195312,-0.07337963869902828,-0.07100665280487797],[-0.0581817626953125,-0.059510989143227055,-0.056852536247397945],[-0.049762725830078125,-0.051241261472374594,-0.048284190187781656],[-0.043315887451171875,-0.044917254135677626,-0.041714520766666124],[-0.03890228271484375,-0.04059801078797653,-0.03720655464171097],[-0.03490447998046875,-0.03667317385846812,-0.03313578610246938]],"verdict":"Helps"},"difference":[0.07695770263671875,0.07568939640456934,0.07822600886886816],"checkpoint":7},"reference":[{"family":"ring","schedule":"staggered","layout":4,"name":"Standard late work","estimate":[0.003269195556640625,0.0030198420176914312,0.0035185490955898188],"verdict":"Within margin","early_variance_removed":[-0.031871084696077245,-0.02657376040805204]},{"family":"ring","schedule":"staggered","layout":4,"name":"Aid ends","estimate":[0.041118621826171875,0.03969135951835524,0.04254588413398851],"verdict":"Harms","early_variance_removed":[0.014522990854989315,0.025816859237976386]},{"family":"ring","schedule":"staggered","layout":4,"name":"Aid continues","estimate":[-0.03369903564453125,-0.03544454847970631,-0.03195352280935619],"verdict":"Helps","early_variance_removed":[0.00785777865764048,0.017401532121393615]},{"family":"ring","schedule":"staggered","layout":4,"name":"Late rain","estimate":[0.036594390869140625,0.03526238276691266,0.03792639897136859],"verdict":"Harms","early_variance_removed":[0.014416023992091187,0.02486336592973515]},{"family":"ring","schedule":"staggered","layout":4,"name":"Fatigue changes acceptance","estimate":[0.03891754150390625,0.03751334297972949,0.04032174002808301],"verdict":"Harms","early_variance_removed":[0.01473370196051016,0.02581861401159924]},{"family":"mesh","schedule":"single","layout":0,"name":"Standard late work","estimate":[0.003353118896484375,0.0030794306454111397,0.0036268071475576103],"verdict":"Within margin","early_variance_removed":[-0.030304253217244614,-0.04196729737814997]},{"family":"mesh","schedule":"single","layout":0,"name":"Aid ends","estimate":[0.04315948486328125,0.04170549286942528,0.04461347685713722],"verdict":"Harms","early_variance_removed":[0.01587907624498408,0.02712784918614075]},{"family":"mesh","schedule":"single","layout":0,"name":"Aid continues","estimate":[-0.033306121826171875,-0.03505440971335262,-0.03155783393899113],"verdict":"Helps","early_variance_removed":[0.010275960057644418,0.02111096453678729]},{"family":"mesh","schedule":"single","layout":0,"name":"Late rain","estimate":[0.038173675537109375,0.0368458556925361,0.03950149538168265],"verdict":"Harms","early_variance_removed":[0.016572286591841068,0.026803790739263422]},{"family":"mesh","schedule":"single","layout":0,"name":"Fatigue changes acceptance","estimate":[0.040790557861328125,0.039362263655911514,0.042218852066744736],"verdict":"Harms","early_variance_removed":[0.01590428513769404,0.02724422638163826]}],"budgets":[{"blocks":4,"updates":146944,"table":[{"method":"Full runs","mae":0.0032654470221460032,"mean_width":0.026314705656812484,"covers_reference":172,"total":180,"scored":180,"correct":145,"wrong":0,"unclear":35},{"method":"Random selection","mae":0.005525193792174365,"mean_width":0.033279688477548204,"covers_reference":167,"total":180,"scored":180,"correct":133,"wrong":0,"unclear":47},{"method":"Shop states","mae":0.005266936537161335,"mean_width":0.03551849594427447,"covers_reference":168,"total":180,"scored":180,"correct":124,"wrong":0,"unclear":56},{"method":"Shop states and links","mae":0.005285495181905384,"mean_width":0.034628429207440296,"covers_reference":169,"total":180,"scored":180,"correct":133,"wrong":0,"unclear":47}]},{"blocks":8,"updates":293888,"table":[{"method":"Full runs","mae":0.002786602237360264,"mean_width":0.013764482353534318,"covers_reference":171,"total":180,"scored":180,"correct":165,"wrong":0,"unclear":15},{"method":"Random selection","mae":0.0038639049028123033,"mean_width":0.019806293457672756,"covers_reference":172,"total":180,"scored":180,"correct":161,"wrong":0,"unclear":19},{"method":"Shop states","mae":0.0038756903869574645,"mean_width":0.019179626583912382,"covers_reference":166,"total":180,"scored":180,"correct":159,"wrong":0,"unclear":21},{"method":"Shop states and links","mae":0.003247214109842096,"mean_width":0.018971201571381,"covers_reference":171,"total":180,"scored":180,"correct":159,"wrong":0,"unclear":21}]},{"blocks":16,"updates":587776,"table":[{"method":"Full runs","mae":0.0018758975393403836,"mean_width":0.009274927882103707,"covers_reference":169,"total":180,"scored":180,"correct":177,"wrong":0,"unclear":3},{"method":"Random selection","mae":0.0024402766635019304,"mean_width":0.01338072511024697,"covers_reference":173,"total":180,"scored":180,"correct":168,"wrong":0,"unclear":12},{"method":"Shop states","mae":0.002494733963620495,"mean_width":0.012470580515693818,"covers_reference":170,"total":180,"scored":180,"correct":172,"wrong":0,"unclear":8},{"method":"Shop states and links","mae":0.0021971652230042714,"mean_width":0.012318506972477675,"covers_reference":174,"total":180,"scored":180,"correct":172,"wrong":0,"unclear":8}]},{"blocks":32,"updates":1175552,"table":[{"method":"Full runs","mae":0.0014389958161971756,"mean_width":0.006304476810795744,"covers_reference":169,"total":180,"scored":180,"correct":180,"wrong":0,"unclear":0},{"method":"Random selection","mae":0.0017596663706207112,"mean_width":0.008983236053019374,"covers_reference":171,"total":180,"scored":180,"correct":178,"wrong":0,"unclear":2},{"method":"Shop states","mae":0.0018305940702788089,"mean_width":0.008403060342946187,"covers_reference":170,"total":180,"scored":180,"correct":177,"wrong":0,"unclear":3},{"method":"Shop states and links","mae":0.0018723469121112526,"mean_width":0.00839095324846023,"covers_reference":168,"total":180,"scored":180,"correct":179,"wrong":0,"unclear":1}]}],"trials":18,"referencePairs":16384,"margin":0.005,"developmentUpdates":4816896}</script>
+<script>
+"use strict";
+
+const study = JSON.parse(document.querySelector("#data").textContent);
+const $ = (selector) => document.querySelector(selector);
+const matched = [study.matched.end, study.matched.continue];
+const lock = study.matched.checkpoint;
+const last = matched[0].series.length - 1;
+const methodColors = ["#183832","#4875a0","#785992","#a95236"];
+const caseColors = ["#a95236","#146551"];
+let step = lock;
+let timer = null;
+let guess = "";
+let selected = 1;
+
+function surface(canvas) {
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const size = [Math.round(width * dpr), Math.round(height * dpr)];
+  if (canvas.width !== size[0] || canvas.height !== size[1]) {
+    canvas.width = size[0];
+    canvas.height = size[1];
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,width,height);
+  ctx.font = "11px system-ui";
+  return {ctx,width,height};
+}
+
+function line(ctx, points, color, width, dash) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.setLineDash(dash);
+  ctx.beginPath();
+  points.forEach(([x,y],index) => index === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y));
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function point(ctx, x, y, color, radius) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x,y,radius,0,Math.PI*2);
+  ctx.fill();
+}
+
+function chartAxes(surface, ticks, y, labels, x) {
+  const {ctx,width,height} = surface;
+  for (const tick of ticks) {
+    line(ctx, [[42,y(tick)],[width-15,y(tick)]], tick === 0 ? "#87a398" : "#e1eae2", 1, []);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#49605a";
+    ctx.fillText(String(tick),36,y(tick)+3);
+  }
+  ctx.textAlign = "center";
+  for (const [index, label] of labels.entries()) ctx.fillText(label,x(index),height-8);
+}
+
+function signed(value) {
+  return (value > 0 ? "+" : value < 0 ? "−" : "") + Math.abs(100 * value).toFixed(2);
+}
+
+function renderTimeline() {
+  const canvas = $("#timeline");
+  const board = surface(canvas);
+  const {ctx,width,height} = board;
+  const x = (i) => 42 + (width-57)*i/last;
+  const y = (v) => 23 + (height-48)*(6-v)/19;
+  ctx.fillStyle = "#eef4ed";
+  ctx.fillRect(x(lock),22,x(last)-x(lock),height-46);
+  chartAxes(board,[-12,-8,-4,0,4],y,["Step 0","Checkpoint","Final"],(i)=>x([0,lock,last][i]));
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#526a60";
+  ctx.fillText("Late work begins",x(lock+1),14);
+  line(ctx,[[x(step),22],[x(step),height-25]],"#9d8c5e",1,[3,4]);
+  for (const [index, row] of matched.entries()) {
+    const trace = row.series.slice(0,step+1).map((r,i)=>[x(i),y(r[0]*100)]);
+    line(ctx,trace,caseColors[index],2.6,index === 1 && step > lock ? [7,4] : []);
+    const [px,py] = trace.at(-1);
+    point(ctx,px,py,caseColors[index],3.6);
+  }
+  canvas.setAttribute("aria-label","At step "+step+", future A "+signed(matched[0].series[step][0])+
+    " and future B "+signed(matched[1].series[step][0])+" percentage points.");
+}
+
+function renderStep() {
+  $("#step").value = step;
+  $("#step-status").textContent = "STEP " + step + " / " + last;
+  $("#play").textContent = timer === null ? step === last ? "Replay" : "Play" : "Pause";
+  for (const [index, name] of ["end","continue"].entries()) {
+    const prefix = index === 0 ? "Future A" : "Future B";
+    const suffix = index === 0 ? "Aid ends" : "Aid continues";
+    const row = matched[index];
+    const [mean,low,high] = row.series[step];
+    $("#" + name + "-name").textContent = step > lock ? prefix + " · " + suffix : prefix;
+    $("#" + name + "-effect").textContent = signed(mean) + " pp";
+    $("#" + name + "-verdict").textContent = step === last ?
+      row.verdict + " · interval " + signed(low) + " to " + signed(high) + " pp" :
+      step <= lock ? "Same early history" : "Late outcome unfolding";
+  }
+  if (!guess) {
+    $("#guess-note").textContent = "The same early evidence is available for both futures.";
+  } else if (step === last) {
+    $("#guess-note").textContent = guess === "Unclear" ?
+      "Waiting for more evidence was justified. The final effects point in opposite directions." :
+      "Your early verdict was “" + guess.toLowerCase() + ".” The two final effects point in different directions.";
+  } else {
+    $("#guess-note").textContent = "Your early verdict is “" + guess.toLowerCase() + ".”";
+  }
+  renderTimeline();
+}
+
+function stop() {
+  if (timer !== null) window.clearInterval(timer);
+  timer = null;
+}
+function seek(value) {
+  stop();
+  step = Math.max(0,Math.min(last,value));
+  renderStep();
+}
+
+function metricValue(row, metric) {
+  if (metric === "error") return 100 * row.mae;
+  if (metric === "coverage") return 100 * row.covers_reference / row.total;
+  return row.scored ? 100 * row[metric] / row.scored : 0;
+}
+
+function renderBudgets() {
+  const metric = $("#metric").value;
+  const isError = metric === "error";
+  const board = surface($("#budget-canvas"));
+  const {ctx,width,height} = board;
+  const x = (i) => 49+(width-75)*i/(study.budgets.length-1);
+  const high = isError ? Math.max(.2, Math.ceil(Math.max(...study.budgets.flatMap(b=>
+    b.table.map(row=>metricValue(row,metric))))*10)/10) : 100;
+  const y = (v) => 12+(height-36)*(high-v)/high;
+  const ticks = [0,.25,.5,.75,1].map(f=>Number((high*f).toFixed(3)));
+  chartAxes(board,ticks,y,study.budgets.map(b=>Math.round(b.updates/1000).toLocaleString()+"k"),x);
+  line(ctx,[[x(selected),12],[x(selected),height-22]],"#a17c48",1.1,[2,3]);
+  const budget = study.budgets[selected];
+  for (const [index, color] of methodColors.entries()) {
+    const coordinates = study.budgets.map((b,i)=>[x(i),y(metricValue(b.table[index],metric))]);
+    line(ctx,coordinates,color,2.2,index === 0 ? [] : [4+2*index,4]);
+    for (const [i,[px,py]] of coordinates.entries()) point(ctx,px,py,color,i === selected ? 4.2 : 2.8);
+  }
+  $("#budget-canvas").setAttribute("aria-label",$("#metric").selectedOptions[0].textContent+" by shop-update budget.");
+  $("#budget-description").textContent = budget.updates.toLocaleString() +
+    " shop updates per decision. The table scores verdicts in cases with a clear full-run reference. Coverage and error use all cases.";
+  for (const [i,button] of [...$("#budgets").children].entries()) button.setAttribute("aria-pressed",String(i===selected));
+  const rows = budget.table.map(row=>{
+    const tr=document.createElement("tr");
+    const columns=[row.method,row.correct+" / "+row.scored,row.wrong,row.unclear,
+      (100*row.covers_reference/row.total).toFixed(1)+"%",(100*row.mae).toFixed(3)+" pp"];
+    for (const [i,value] of columns.entries()) {
+      const cell=document.createElement(i===0?"th":"td");
+      if(i===0) cell.scope="row";
+      cell.textContent=value;
+      tr.append(cell);
+    }
+    return tr;
+  });
+  $("#budget-table").replaceChildren(...rows);
+}
+
+$("#summary").textContent = study.trials+" independent decisions per condition across "+study.reference.length+
+  " held-out conditions. Each was checked against "+study.referencePairs.toLocaleString()+" matched full runs.";
+$("#threshold").textContent = "Uniform continuation would need its early prediction to remove more than "+
+  (100*study.uniformThreshold).toFixed(0)+"% of the outcome variance to beat full runs on precision at this sampling ratio.";
+$("#overhead").textContent = "Learning the selection rules used "+study.developmentUpdates.toLocaleString()+
+  " shop updates once. The plotted budgets count the simulation work per decision.";
+for (const [i,budget] of study.budgets.entries()) {
+  const button=document.createElement("button");
+  button.type="button";
+  button.textContent=Math.round(budget.updates/1000).toLocaleString()+"k updates";
+  button.addEventListener("click",()=>{selected=i;renderBudgets();});
+  $("#budgets").append(button);
+}
+for (const [i,row] of study.budgets[0].table.entries()) {
+  const label=document.createElement("span");
+  const sample=document.createElement("i");
+  sample.style.background=methodColors[i];
+  label.append(sample,document.createTextNode(row.method));
+  $("#methods-key").append(label);
+}
+$("#play").addEventListener("click",()=>{
+  if(timer!==null){stop();renderStep();return;}
+  if(step===last)step=lock;
+  timer=window.setInterval(()=>{
+    step++;
+    if(step>=last)stop();
+    renderStep();
+  },500);
+  renderStep();
+});
+$("#reveal").addEventListener("click",()=>seek(last));
+$("#reset").addEventListener("click",()=>seek(lock));
+$("#step").addEventListener("input",event=>seek(Number(event.target.value)));
+$("#metric").addEventListener("change",renderBudgets);
+for (const button of document.querySelectorAll("[data-guess]")) {
+  button.addEventListener("click",()=>{
+    guess=button.dataset.guess;
+    for (const part of document.querySelectorAll("[data-guess]")) part.setAttribute("aria-pressed",String(part===button));
+    renderStep();
+  });
+}
+renderStep();
+renderBudgets();
+const resize = new ResizeObserver(()=>{renderTimeline();renderBudgets();});
+resize.observe($("#timeline"));
+resize.observe($("#budget-canvas"));
+</script>
+</body>
+</html>

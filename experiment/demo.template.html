@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELSEWHERE — The shop network</title>
+<style>
+:root {
+  color-scheme: light;
+  --page:#f5f5f0; --white:#fff; --ink:#192b2a; --muted:#526361;
+  --line:#d9e2db; --green:#17634f; --green-bg:#e4f0e9;
+  --orange:#a14e28; --orange-bg:#faece4; --blue:#315f8d;
+  --gold:#b4862c; --font:Inter,"Avenir Next","Segoe UI",sans-serif;
+  --mono:ui-monospace,"SF Mono",Consolas,monospace;
+}
+* {box-sizing:border-box}
+html {scroll-behavior:smooth}
+body {margin:0;background:var(--page);color:var(--ink);font:14px/1.5 var(--font)}
+button,input,select {font:inherit}
+button,select,summary {cursor:pointer}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible {
+  outline:3px solid #418a77; outline-offset:3px
+}
+a {color:var(--green)}
+[hidden] {display:none!important}
+.wrap {width:min(1240px,calc(100% - 56px));margin-inline:auto}
+.mast {background:#183832;color:#fff}
+.mast .wrap {min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand {font-weight:850;letter-spacing:.16em;font-size:14px}
+.nav {display:flex;gap:18px;align-items:center}
+.mast a {color:#edf8ee;text-underline-offset:.25em;font-size:13px}
+h1,h2,h3,p {margin:0}
+.hero {padding:24px 0 15px}
+h1 {font:500 clamp(32px,4.8vw,56px)/1.04 Georgia,serif;letter-spacing:-.043em}
+.hero p {margin-top:8px;color:var(--muted);font-size:15px}
+.setup {display:flex;align-items:flex-end;gap:12px 23px;flex-wrap:wrap;margin-bottom:12px}
+.field {display:grid;gap:4px;align-content:start}
+.field label,.field legend {color:var(--muted);font-size:12px;font-weight:650}
+fieldset {padding:0;border:0;margin:0;min-width:0}
+legend {padding:0;margin-bottom:4px}
+.switch {display:flex;gap:3px;border:1px solid var(--line);border-radius:7px;background:#e9eee8;padding:2px}
+.switch button {background:transparent;border:1px solid transparent;border-radius:5px;padding:6px 10px;color:#344a43}
+.switch button[aria-pressed="true"] {background:white;border-color:#c8d9cd;color:#174d3d;font-weight:750}
+select,.secondary,.primary {border:1px solid #bdcbc1;border-radius:7px;padding:7px 10px;background:#fff;color:var(--ink);min-height:35px}
+.secondary:hover,.switch button:hover {background:var(--green-bg)}
+.primary {background:#195a47;color:white;border-color:#195a47;font-weight:750}
+.primary:hover {background:#124634}
+button:disabled {opacity:.48;cursor:default}
+.simulation {border:1px solid #cad8ce;background:var(--white);border-radius:12px;overflow:hidden}
+.toolbar {display:flex;gap:7px;flex-wrap:wrap;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line)}
+#play {min-width:83px}
+#round {font:650 12px/1.3 var(--mono);margin-left:auto;white-space:nowrap}
+#time {min-width:100px;flex:1 1 120px;accent-color:var(--green);margin:0 7px}
+.event {padding:9px 14px;border-bottom:1px solid var(--line);background:#f4f8f4;display:flex;gap:6px 13px;flex-wrap:wrap}
+.event strong {color:#225446}
+.event p {color:#394e48}
+.boards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:12px}
+.board {border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fbfcf8;min-width:0}
+.board-top {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid #e3ebe4;background:white}
+.board-top h2 {font-size:15px;line-height:1.25}
+.tally {font:650 12px/1.3 var(--mono);white-space:nowrap;color:#823b20}
+.map {display:block;width:100%;height:224px;cursor:crosshair}
+.board-events {padding:7px 12px;min-height:33px;border-top:1px solid #e3ebe4;color:#455752;font-size:12px}
+.legend {display:flex;flex-wrap:wrap;align-items:center;gap:5px 17px;color:#455752;font-size:12px;padding:0 13px 12px}
+.legend span {display:inline-flex;align-items:center;gap:6px}
+.mark {width:10px;height:10px;border-radius:3px;display:inline-block}
+.managing {background:var(--green)}
+.overload {background:var(--orange)}
+.order {background:var(--blue);border-radius:50%}
+.relief {border:2px solid var(--gold)}
+.fatigue {border:2px dashed #745894;border-radius:50%}
+.link {height:2px;width:13px;border-radius:0;background:var(--gold)}
+.inspector {display:grid;grid-template-columns:minmax(145px,.6fr) 1fr 1fr;align-items:center;gap:9px 16px;padding:12px 14px;border-top:1px solid var(--line)}
+.inspector h2 {font-size:14px}
+.inspector .select-shop {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.inspector .select-shop select {min-height:31px;padding:4px 6px}
+.inspector p {font-size:12px;color:#455752}
+.inspector p strong {display:block;color:var(--ink);font-size:13px}
+.results {padding:24px 0 35px;scroll-margin-top:12px}
+.results h2 {font-size:23px;letter-spacing:-.025em}
+.results .lead {color:var(--muted);margin:4px 0 12px}
+.result-grid {display:grid;grid-template-columns:1.6fr 1fr;gap:13px}
+.card {background:white;border:1px solid var(--line);border-radius:9px;padding:13px 15px;min-width:0}
+.card h3 {font-size:15px}
+.chart {display:block;width:100%;height:189px;margin-top:6px}
+.chart-key {display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--muted);font-size:12px}
+.chart-key span {display:inline-flex;align-items:center;gap:6px}
+.chart-rule {display:inline-block;width:15px;height:3px;border-radius:2px;background:var(--green)}
+.chart-rule.far {background:var(--blue)}
+.comparison {display:grid;grid-template-columns:1fr 1fr;margin-top:10px;gap:9px}
+.comparison div {padding:9px;border:1px solid var(--line);border-radius:7px}
+.comparison div p {font-size:12px;color:#455752}
+.comparison div strong {display:block;font-size:18px}
+.comparison .chosen {border-color:#65a58f;background:#f5fbf7}
+#contrast,#rain-comparison,#load-comparison,#fatigue-comparison {margin-top:10px;font-size:13px;color:#455752}
+.benchmark {margin-top:13px}
+.benchmark p {margin:4px 0 9px;color:var(--muted)}
+.table-wrap {overflow-x:auto}
+table {border-collapse:collapse;width:100%;min-width:590px;text-align:left;font-size:13px}
+th,td {padding:8px 12px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+th {font-size:12px;color:#455752;font-weight:700}
+td[data-numeric] {font-family:var(--mono);font-variant-numeric:tabular-nums}
+caption {text-align:left;color:#455752;font-size:12px;padding-bottom:8px}
+details {margin-top:12px;color:#455752}
+details p {max-width:90ch;margin:5px 0}
+summary {font-weight:650;color:#214d42}
+.sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:820px) {
+  .wrap {width:calc(100% - 30px)}
+  .result-grid {grid-template-columns:1fr}
+  .map {height:206px}
+}
+@media(max-width:610px) {
+  .wrap {width:calc(100% - 22px)}
+  .mast .wrap {min-height:46px}
+  .hero {padding-top:18px}
+  .hero p {font-size:14px}
+  .setup {gap:9px 12px}
+  .boards {grid-template-columns:1fr;padding:8px;gap:8px}
+  .map {height:195px}
+  .inspector {grid-template-columns:1fr 1fr}
+  .inspector .select-shop {grid-column:1/-1}
+  .toolbar {padding:8px}
+  #time {order:2;flex-basis:100%;margin-block:6px}
+  .event {padding:8px 10px}
+  .legend {gap:5px 12px}
+}
+@media(prefers-reduced-motion:reduce) {html {scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap"><span class="brand">ELSEWHERE</span><nav class="nav"><a id="baseline-link" href="ELSEWHERE.html" hidden>First experiment</a><a href="#results">Experiment results</a></nav></div></header>
+<main class="wrap">
+  <section class="hero">
+    <h1 id="page-title">The shop network</h1>
+    <p id="intro">Run the same sixteen shops twice. One shop gets temporary help on the right.</p>
+  </section>
+  <div class="setup">
+    <fieldset class="field">
+      <legend>Links when work comes due</legend>
+      <div class="switch">
+        <button type="button" data-layout="0" aria-pressed="true">Near the aided shop</button>
+        <button type="button" data-layout="1" aria-pressed="false">Farther away</button>
+      </div>
+    </fieldset>
+    <div class="field">
+      <label for="scenario">Network and deadline</label>
+      <select id="scenario">
+        <option value="ring:single">Ring · one deadline</option>
+        <option value="ring:staggered">Ring · staggered deadlines</option>
+        <option value="mesh:single">Mesh · one deadline</option>
+      </select>
+    </div>
+    <div class="field" id="order-field">
+      <label for="work">Work per order</label>
+      <select id="work"><option value="0">None</option><option value="0.175" selected>Standard</option><option value="0.28">Heavy</option></select>
+    </div>
+    <div class="field" id="weather-field" hidden>
+      <label for="weather">Weather</label>
+      <select id="weather">
+        <option value="clear">Clear</option>
+        <option value="deadline" selected>Rain at the deadline</option>
+        <option value="later">Rain two steps later</option>
+      </select>
+    </div>
+    <div class="field" id="fatigue-field" hidden>
+      <label for="fatigue">Fatigue rule</label>
+      <select id="fatigue">
+        <option value="on" selected>Shops can decline</option>
+        <option value="off">Off</option>
+      </select>
+    </div>
+    <div class="field" id="background-field" hidden>
+      <label for="background">Late background work</label>
+      <select id="background">
+        <option value="standard">Standard</option>
+        <option value="lighter" selected>Lighter</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="world">Replay</label>
+      <select id="world"></select>
+    </div>
+  </div>
+  <section class="simulation" aria-label="Paired simulation">
+    <div class="toolbar">
+      <button type="button" id="play" class="primary">Play</button>
+      <button type="button" id="next" class="secondary">Next step</button>
+      <button type="button" id="restart" class="secondary">Reset</button>
+      <button type="button" id="deadline" class="secondary">Jump to deadline</button>
+      <button type="button" id="jump-weather" class="secondary" hidden>Jump to rain</button>
+      <button type="button" id="jump-fatigue" class="secondary" hidden>Find first refusal</button>
+      <input type="range" id="time" value="0" min="0" max="13" aria-label="Simulation step">
+      <button type="button" id="speed" class="secondary" aria-label="Playback speed 1 times">1×</button>
+      <span id="round"></span>
+    </div>
+    <div class="event">
+      <strong id="phase"></strong><p id="status"></p>
+    </div>
+    <div class="boards">
+      <section class="board" aria-labelledby="no-aid-title">
+        <div class="board-top"><h2 id="no-aid-title">No temporary aid</h2><span id="count-base" class="tally"></span></div>
+        <canvas id="base" class="map" role="img" aria-label="Shops in the world without aid"></canvas>
+        <p id="events-base" class="board-events"></p>
+      </section>
+      <section class="board" aria-labelledby="aid-title">
+        <div class="board-top"><h2 id="aid-title">Temporary aid for Shop 01</h2><span id="count-aid" class="tally"></span></div>
+        <canvas id="aid" class="map" role="img" aria-label="Shops in the world with aid"></canvas>
+        <p id="events-aid" class="board-events"></p>
+      </section>
+    </div>
+    <p class="legend">
+      <span><i class="mark managing"></i>Managing</span>
+      <span><i class="mark overload"></i>Overloaded</span>
+      <span><i class="mark order"></i>Order moving</span>
+      <span><i class="mark relief"></i>Receiving aid</span>
+      <span><i class="mark link"></i>Link between groups</span>
+      <span id="weather-mark" hidden><i class="mark order"></i>Rain affects the east shops</span>
+      <span id="fatigue-mark" hidden><i class="mark fatigue"></i>Fatigue from past overload</span>
+    </p>
+    <div class="inspector">
+      <div class="select-shop"><h2>Inspect a shop</h2><label for="shop" class="sr-only">Shop to inspect</label><select id="shop"></select></div>
+      <p><strong>No aid</strong><span id="inspect-base"></span></p>
+      <p><strong>With aid</strong><span id="inspect-aid"></span></p>
+    </div>
+  </section>
+  <section class="results" id="results" aria-labelledby="result-title">
+    <h2 id="result-title">What changes across many runs?</h2>
+    <p id="reference-caption" class="lead"></p>
+    <div class="result-grid">
+      <section class="card">
+        <h3>Change in the share of shops overloaded</h3>
+        <div class="chart-key"><span><i class="chart-rule"></i>Near links</span><span><i class="chart-rule far"></i>Far links</span></div>
+        <canvas id="chart" class="chart" role="img" aria-label="Average effect on overload by step"></canvas>
+      </section>
+      <section class="card">
+        <h3>Outcome at the final step</h3>
+        <div class="comparison" id="comparison"></div>
+        <p id="contrast"></p>
+        <p id="rain-comparison" hidden></p>
+        <p id="load-comparison" hidden></p>
+        <p id="fatigue-comparison" hidden></p>
+        <details><summary>How to read the effect</summary><p>Zero means the same overload rate as no aid. Negative numbers mean fewer shops are overloaded with aid. The decision margin is half a percentage point in either direction.</p></details>
+      </section>
+    </div>
+    <section class="card benchmark" aria-labelledby="benchmark-title">
+      <h3 id="benchmark-title">Which runs should we finish?</h3>
+      <p id="budget-lead"></p>
+      <div class="table-wrap" tabindex="0" aria-label="Method comparison">
+        <table>
+          <caption id="budget-caption"></caption>
+          <thead><tr><th scope="col">Method</th><th scope="col">Mean error</th><th scope="col">Coverage</th><th scope="col">Correct</th><th scope="col">Wrong</th><th scope="col">Unclear</th></tr></thead>
+          <tbody id="methods"></tbody>
+        </table>
+      </div>
+    </section>
+    <details>
+      <summary>About the model and the data</summary>
+      <p>A shop is overloaded if its work exceeds its capacity. Work due adds to pressure in subsequent steps. Overload also adds pressure to connected shops on the next step. Temporary aid stops when work first comes due.</p>
+      <p>This simulator uses synthetic workload and capacity.</p>
+      <p id="data-note">Open README.md for the experiment design and results.json for numerical results.</p>
+    </details>
+  </section>
+</main>
+<script id="study-data" type="application/json">{{ELSEWHERE_STUDY_DATA}}</script>
+<script>
+"use strict";
+
+const study = JSON.parse(document.querySelector("#study-data").textContent);
+const config = study.constants;
+const weatherTest = study.weatherTest;
+const fatigueTest = study.fatigueTest;
+const stressTest = weatherTest || fatigueTest;
+const $ = (selector) => document.querySelector(selector);
+const worlds = ["base", "aid"];
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const ui = {
+  layout: 0, step: 0, shop: 0, frames: [], setting: null,
+  playing: false, rate: 1, lastTick: 0, animation: null, progress: 1,
+};
+const last = config.rounds - 1;
+const shopName = (index) => "Shop " + String(index + 1).padStart(2, "0");
+const signed = (n) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n * 100).toFixed(2);
+
+function adjacent(edges) {
+  const byShop = Array.from({length: config.shops}, () => []);
+  for (const [a, b] of edges) {
+    byShop[a].push(b);
+    byShop[b].push(a);
+  }
+  return byShop.map((neighbors) => neighbors.sort((a, b) => a - b));
+}
+
+function simulate(input, setting, layout, hasAid) {
+  const edgeOptions = study.graphs[setting.family];
+  const neighbors = edgeOptions.map(adjacent);
+  const backlog = [Array(config.shops).fill(0), Array(config.shops).fill(0)];
+  let previous = Array(config.shops).fill(false);
+  let fatigue = Array(config.shops).fill(0);
+  const frames = [];
+
+  for (let step = 0; step < config.rounds; step++) {
+    const aidActive = hasAid && step < config.due;
+    const currentLayout = step < config.due ? 0 : layout;
+    const rainStart = weatherTest ? weatherTest.levels[setting.weather] : null;
+    const rain = rainStart !== null && step >= rainStart && step < rainStart + weatherTest.rainLength;
+    const links = neighbors[currentLayout];
+    const dueCounts = backlog[0].map((earlier, index) => {
+      if (step < config.due) return 0;
+      return earlier + (setting.schedule === "single" || step >= config.due + 2 ? backlog[1][index] : 0);
+    });
+    const load = links.map((near, index) => {
+      const crowded = near.filter((neighbor) => previous[neighbor]).length / near.length;
+      const support = aidActive && index === 0 ? config.aid : 0;
+      let work = input.work[step][index];
+      if (stressTest && step >= config.due && setting.background === "lighter") work -= stressTest.lighterLoad;
+      if (rain && index >= config.group) work += weatherTest.rainLoad;
+      return work + config.spillover * crowded + setting.load * dueCounts[index] - support;
+    });
+    const overloaded = load.map((work, index) => work > input.capacity[index]);
+    const orders = [];
+    const declined = [];
+    if (step < config.ordersClose) {
+      for (let shop = 0; shop < config.shops; shop++) {
+        const chance = shop < config.group ? .50 : .26;
+        const target = links[shop][Math.floor(input.partner[step][shop] * links[shop].length)];
+        if (input.order[step][shop] < chance && !overloaded[shop] && !overloaded[target]) {
+          if (fatigueTest && setting.fatigue === "on" && input.refusal[step][shop] < fatigueTest.maxRefusal * fatigue[target]) {
+            declined.push([shop, target]);
+          } else {
+            backlog[step < 3 ? 0 : 1][target] += 1;
+            orders.push([shop, target]);
+          }
+        }
+      }
+    }
+    const jobs = backlog[0].map((earlier, index) => earlier + backlog[1][index]);
+    frames.push({
+      aidActive, rain, edges: edgeOptions[currentLayout], overloaded, previous,
+      load, capacity: input.capacity, orders, declined, jobs, dueCounts, fatigue,
+    });
+    if (fatigueTest) {
+      fatigue = fatigue.map((prior, index) => Math.max(0,
+        Math.min(1, prior + (overloaded[index] ? fatigueTest.growth : -fatigueTest.recovery))));
+    }
+    previous = overloaded;
+  }
+  return frames;
+}
+
+function surface(canvas) {
+  const {width, height} = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const pixels = [Math.round(width * dpr), Math.round(height * dpr)];
+  if (canvas.width !== pixels[0] || canvas.height !== pixels[1]) {
+    canvas.width = pixels[0];
+    canvas.height = pixels[1];
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  return {ctx, width, height};
+}
+
+function shopPositions(width, height) {
+  const radius = Math.min(width * .165, height * .31);
+  return Array.from({length: config.shops}, (_, index) => {
+    const second = index >= config.group;
+    const angle = (index % config.group) * 2 * Math.PI / config.group + (second ? Math.PI : 0);
+    return [width * (second ? .75 : .25) + Math.cos(angle) * radius,
+            height * .54 + Math.sin(angle) * radius];
+  });
+}
+
+function strokeLine(ctx, from, to) {
+  ctx.beginPath();
+  ctx.moveTo(...from);
+  ctx.lineTo(...to);
+  ctx.stroke();
+}
+
+function drawBoard(canvas, frame, progress) {
+  const {ctx, width, height} = surface(canvas);
+  const positions = shopPositions(width, height);
+  const nodeSize = width < 400 ? 17 : 21;
+
+  for (const [index, center] of [width * .25, width * .75].entries()) {
+    ctx.beginPath();
+    ctx.roundRect(center - width * .223, 27, width * .446, height - 33, 8);
+    ctx.fillStyle = index === 0 ? "#eff5eb" : frame.rain ? "#dceaf5" : "#edf2f4";
+    ctx.fill();
+    ctx.fillStyle = "#455e56";
+    ctx.font = "600 11px system-ui";
+    ctx.textAlign = "center";
+    ctx.fillText(index === 0 ? "West shops" : frame.rain ? "East shops · rain" : "East shops", center, 17);
+    if (index === 1 && frame.rain) {
+      ctx.strokeStyle = "#9bb9d3";
+      ctx.lineWidth = 1;
+      const drift = reducedMotion.matches ? 0 : progress * 21;
+      for (let ray = 0; ray < 17; ray++) {
+        const x = center - width * .19 + (ray * 29) % (width * .38);
+        const y = 31 + (ray * 37 + drift) % (height - 46);
+        strokeLine(ctx, [x, y], [x - 3, y + 6]);
+      }
+    }
+  }
+
+  for (const [from, to] of frame.edges) {
+    const cross = from < config.group && to >= config.group;
+    const focused = from === ui.shop || to === ui.shop;
+    ctx.strokeStyle = cross ? "#aa8130" : focused ? "#557e70" : "#b8cec3";
+    ctx.lineWidth = cross || focused ? 1.7 : .85;
+    strokeLine(ctx, positions[from], positions[to]);
+  }
+
+  for (const [from, to] of frame.orders) {
+    const [x0, y0] = positions[from];
+    const [x1, y1] = positions[to];
+    const phase = reducedMotion.matches ? 1 : Math.min(1, progress * 1.25);
+    ctx.strokeStyle = "#5c8da7";
+    ctx.lineWidth = 1.35;
+    strokeLine(ctx, positions[from], positions[to]);
+    if (phase < 1) {
+      ctx.fillStyle = "#315f8d";
+      ctx.beginPath();
+      ctx.arc(x0 + (x1 - x0) * phase, y0 + (y1 - y0) * phase, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  for (const [from, to] of frame.declined) {
+    const [x0, y0] = positions[from];
+    const [x1, y1] = positions[to];
+    const stopX = x0 + .68 * (x1 - x0);
+    const stopY = y0 + .68 * (y1 - y0);
+    ctx.strokeStyle = "#745894";
+    ctx.lineWidth = 1.7;
+    ctx.setLineDash([4, 3]);
+    strokeLine(ctx, [x0, y0], [stopX, stopY]);
+    ctx.setLineDash([]);
+    strokeLine(ctx, [stopX - 4, stopY - 4], [stopX + 4, stopY + 4]);
+    strokeLine(ctx, [stopX + 4, stopY - 4], [stopX - 4, stopY + 4]);
+  }
+
+  for (const [index, [x, y]] of positions.entries()) {
+    if (fatigueTest && ui.setting.fatigue === "on" && frame.fatigue[index] > 0) {
+      ctx.strokeStyle = "#745894";
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath();
+      ctx.arc(x, y, nodeSize * .85, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    const isBusy = frame.overloaded[index];
+    const justBusy = isBusy && !frame.previous[index];
+    const isAided = index === 0 && frame.aidActive;
+    if (index === ui.shop || isAided || (justBusy && progress < 1 && !reducedMotion.matches)) {
+      ctx.strokeStyle = isAided ? "#b38c39" : index === ui.shop ? "#284f52" : "#c87b56";
+      ctx.lineWidth = index === ui.shop || isAided ? 1.9 : 1.3;
+      ctx.beginPath();
+      const pulse = justBusy && progress < 1 ? 3 * progress : 0;
+      ctx.arc(x, y, nodeSize * .71 + pulse, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+    ctx.fillStyle = isBusy ? "#a44e27" : "#246b56";
+    ctx.beginPath();
+    ctx.roundRect(x - nodeSize / 2, y - nodeSize / 2, nodeSize, nodeSize, 4);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.font = "700 " + (nodeSize < 19 ? "9px" : "10px") + " system-ui";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(index + 1).padStart(2, "0"), x, y + .5);
+    ctx.textBaseline = "alphabetic";
+  }
+  return positions;
+}
+
+function chart() {
+  const {ctx, width, height} = surface($("#chart"));
+  const series = ui.setting.series;
+  const values = series.flatMap((history) => history.map((r) => r[0] * 100));
+  const high = Math.max(2, Math.ceil(Math.max(...values)));
+  const low = Math.min(-2, Math.floor(Math.min(...values)));
+  const [left, right, top, bottom] = [34, width - 12, 19, height - 28];
+  const x = (turn) => left + (right - left) * turn / last;
+  const y = (value) => bottom - (bottom - top) * (value - low) / (high - low);
+  ctx.fillStyle = "#f0f4ef";
+  ctx.fillRect(x(config.due), top, right - x(config.due), bottom - top);
+  const rainStart = weatherTest ? weatherTest.levels[ui.setting.weather] : null;
+  if (rainStart !== null) {
+    ctx.fillStyle = "#deebf5";
+    ctx.fillRect(x(rainStart), top, x(rainStart + weatherTest.rainLength) - x(rainStart), bottom - top);
+  }
+  ctx.font = "11px system-ui";
+  for (const tick of [low, Math.round(low / 2), 0, high]) {
+    ctx.strokeStyle = tick === 0 ? "#7a9484" : "#e0e9e1";
+    ctx.lineWidth = tick === 0 ? 1.2 : 1;
+    strokeLine(ctx, [left, y(tick)], [right, y(tick)]);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#4a5d56";
+    ctx.fillText(String(tick), left - 5, y(tick) + 3);
+  }
+  ctx.textAlign = "center";
+  for (const tick of [0, 5, config.due, last]) {
+    ctx.fillText(String(tick), x(tick), height - 11);
+  }
+  ctx.fillText("Work due", x(config.due), 12);
+  for (const [index, history] of series.entries()) {
+    ctx.strokeStyle = index === 0 ? "#17634f" : "#315f8d";
+    ctx.lineWidth = index === ui.layout ? 2.7 : 1.9;
+    ctx.setLineDash(index === 1 ? [5, 4] : []);
+    ctx.beginPath();
+    history.forEach((row, turn) => {
+      const method = turn === 0 ? "moveTo" : "lineTo";
+      ctx[method](x(turn), y(row[0] * 100));
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.strokeStyle = "#a27320";
+  ctx.lineWidth = 1;
+  strokeLine(ctx, [x(ui.step), top], [x(ui.step), bottom]);
+  $("#chart").setAttribute("aria-label",
+    "Average change in overload at step " + ui.step + ". Near links " + signed(series[0][ui.step][0]) +
+    " percentage points. Far links " + signed(series[1][ui.step][0]) + " percentage points.");
+}
+
+function renderBoards(progress) {
+  for (const [index, id] of worlds.entries()) {
+    drawBoard($("#" + id), ui.frames[index][ui.step], progress);
+  }
+}
+
+function details() {
+  const isBeforeDeadline = ui.step < config.due;
+  $("#shop").value = ui.shop;
+  for (const [index, id] of worlds.entries()) {
+    const frame = ui.frames[index][ui.step];
+    const count = frame.overloaded.filter(Boolean).length;
+    $("#count-" + id).textContent = count + " of 16 overloaded";
+    $("#" + id).setAttribute("aria-label", (id === "base" ? "No aid" : "With aid") + ", step " +
+      ui.step + ", " + count + " of 16 shops overloaded");
+    const jobCount = frame.jobs.reduce((a, b) => a + b, 0);
+    const activeCount = frame.dueCounts.reduce((a, b) => a + b, 0);
+    const recent = frame.orders.at(-1);
+    if (frame.declined.length) {
+      const [from, to] = frame.declined.at(-1);
+      $("#events-" + id).textContent = shopName(to) + " declined work from " + shopName(from) + " due to fatigue";
+    } else if (recent) {
+      $("#events-" + id).textContent = frame.orders.length + " orders sent · " +
+        shopName(recent[0]) + " → " + shopName(recent[1]);
+    } else {
+      $("#events-" + id).textContent = isBeforeDeadline
+        ? jobCount + " jobs waiting for their deadline"
+        : activeCount + " jobs contributing to workload";
+    }
+    const workload = Math.max(0, frame.load[ui.shop]).toFixed(2);
+    const capacity = frame.capacity[ui.shop].toFixed(2);
+    const jobs = isBeforeDeadline ? frame.jobs[ui.shop] + " queued" : frame.dueCounts[ui.shop] + " due";
+    const strain = fatigueTest && ui.setting.fatigue === "on" ?
+      " · " + Math.round(frame.fatigue[ui.shop] * 100) + "% fatigue" : "";
+    $("#inspect-" + id).textContent = workload + " work / " + capacity +
+      " capacity · " + jobs + " · " + (frame.overloaded[ui.shop] ? "Overloaded" : "Managing") + strain;
+  }
+}
+
+function timeCaption() {
+  let phase = "Taking orders";
+  let status = "Blue dots follow accepted orders. Shop 01 receives help on the right.";
+  if (ui.step >= config.ordersClose) {
+    phase = "Orders queued";
+    status = "Shops carry their commitments until the deadline.";
+  }
+  if (ui.step === config.due) {
+    phase = "Work comes due";
+    status = ui.layout === 0
+      ? "Temporary help ends and promised work starts adding to workload."
+      : "Temporary help ends, work starts, and the two links between groups move.";
+  } else if (ui.step > config.due) {
+    phase = ui.step === last ? "Final step" : "Pressure spreads";
+    status = ui.step === last
+      ? "Compare the overload counts on the boards. The results below average across many worlds."
+      : "A shop’s prior overload adds pressure to neighboring shops.";
+    if (ui.step === config.due + 2 && ui.setting.schedule === "staggered") {
+      status = "The second batch of orders comes due.";
+    }
+  }
+  const rainStart = weatherTest ? weatherTest.levels[ui.setting.weather] : null;
+  if (rainStart !== null && ui.step >= rainStart && ui.step < rainStart + weatherTest.rainLength) {
+    phase = ui.step === config.due ? "Work comes due in the rain" : "Rain delays deliveries";
+    status = ui.step === config.due
+      ? "Aid ends and scheduled work starts. Rain adds delivery work to the east shops on both boards."
+      : "Rain adds the same delivery workload to the east shops on both boards.";
+  }
+  $("#jump-weather").hidden = rainStart === null;
+  if (ui.frames.some((frames) => frames[ui.step].declined.length)) {
+    phase = "Order declined";
+    status = "A shop has room for an order. Recent overload makes it turn the request down.";
+  }
+  $("#phase").textContent = phase;
+  $("#status").textContent = status;
+  $("#time").value = ui.step;
+  $("#time").setAttribute("aria-valuetext", "Step " + ui.step + " of " + last);
+  $("#round").textContent = "STEP " + ui.step + " / " + last;
+  $("#next").disabled = ui.step === last;
+  $("#play").textContent = ui.playing ? "Pause" : ui.step === last ? "Replay" : "Play";
+}
+
+function renderReference() {
+  $("#reference-caption").textContent = "Each line averages " + study.referencePairs.toLocaleString() +
+    " paired simulations. The two layouts share the same early history.";
+  const cards = ui.setting.series.map((history, index) => {
+    const card = document.createElement("div");
+    if (ui.layout === index) card.classList.add("chosen");
+    const label = document.createElement("p");
+    label.textContent = index === 0 ? "Near links" : "Far links";
+    const effect = document.createElement("strong");
+    effect.textContent = signed(history[last][0]) + " pp";
+    const conclusion = document.createElement("p");
+    conclusion.textContent = ui.setting.verdicts[index];
+    card.replaceChildren(label, effect, conclusion);
+    if (stressTest) {
+      const rates = document.createElement("p");
+      const [without, withAid] = ui.setting.overload[index].map((value) => (100 * value).toFixed(1) + "%");
+      rates.textContent = without + " overloaded without aid · " + withAid + " with aid";
+      card.append(rates);
+    }
+    return card;
+  });
+  $("#comparison").replaceChildren(...cards);
+  const [mean, low, high] = ui.setting.contrast;
+  $("#contrast").textContent = "The final difference between the two layouts is " +
+    signed(mean) + " pp (near minus far). The sampling interval runs from " +
+    signed(low) + " to " + signed(high) + " pp.";
+  if (weatherTest) {
+    const comparison = $("#rain-comparison");
+    comparison.hidden = ui.setting.weather === "clear";
+    const change = ui.setting.rather_than_clear[ui.layout];
+    comparison.textContent = "Compared with clear skies, rain changes the final aid effect by " +
+      signed(change.final[0]) + " pp and the average after the deadline by " +
+      signed(change.late_average[0]) + " pp in the selected layout.";
+    const workload = $("#load-comparison");
+    workload.hidden = ui.setting.background === "standard";
+    const [delta] = ui.setting.lighter_rather_than_standard[ui.layout];
+    workload.textContent = "Lighter late work changes the final aid effect by " + signed(delta) +
+      " pp compared with standard late work under the same weather.";
+  }
+  if (fatigueTest) {
+    const comparison = $("#fatigue-comparison");
+    comparison.hidden = false;
+    const averages = ui.setting.accepted.map((mean) => mean.toFixed(2));
+    let description = "Average orders accepted · " + averages[0] + " without aid and " + averages[1] + " with aid.";
+    if (ui.setting.fatigue === "on") {
+      const [effect] = ui.setting.fatigue_delta[ui.layout];
+      description += " Fatigue changes the final aid effect by " + signed(effect) + " pp.";
+    }
+    comparison.textContent = description;
+  }
+}
+
+function renderBenchmark() {
+  const result = study.selection;
+  const rows = weatherTest ? result.by_weather[ui.setting.weather] :
+    fatigueTest ? result.by_fatigue[ui.setting.fatigue] : result.table;
+  const [first] = rows;
+  $("#methods").replaceChildren();
+  $("#budget-lead").textContent = "Each method has the same budget of " +
+    result.budget.toLocaleString() + " shop updates per decision.";
+  $("#budget-caption").textContent = result.trials + " repeats per held-out condition. " +
+    first.scored + " of " + first.total +
+    " decisions per method had clear reference outcomes. Coverage is how often an uncertainty interval includes the reference.";
+  for (const row of rows) {
+    const line = document.createElement("tr");
+    const coverage = (100 * row.covers_reference / row.total).toFixed(1) + "%";
+    const values = [row.method, (100 * row.mae).toFixed(3) + " pp", coverage, row.correct, row.wrong, row.unclear];
+    values.forEach((value, index) => {
+      const cell = document.createElement(index === 0 ? "th" : "td");
+      if (index === 0) cell.scope = "row";
+      else cell.dataset.numeric = "";
+      cell.textContent = value;
+      line.append(cell);
+    });
+    $("#methods").append(line);
+  }
+}
+
+function refresh() {
+  timeCaption();
+  details();
+  chart();
+  renderBoards(ui.progress);
+}
+
+function stop() {
+  ui.playing = false;
+  if (ui.animation !== null) cancelAnimationFrame(ui.animation);
+  ui.animation = null;
+}
+
+function seek(step) {
+  stop();
+  ui.step = Math.min(last, Math.max(0, step));
+  ui.progress = 1;
+  refresh();
+}
+
+function playback(now) {
+  const duration = 930 / ui.rate;
+  ui.progress = Math.min(1, (now - ui.lastTick) / duration);
+  if (ui.progress >= 1) {
+    if (ui.step === last) {
+      stop();
+      refresh();
+      return;
+    }
+    ui.step += 1;
+    ui.progress = 0;
+    ui.lastTick = now;
+    refresh();
+  } else if (!reducedMotion.matches) {
+    renderBoards(ui.progress);
+  }
+  ui.animation = requestAnimationFrame(playback);
+}
+
+function configure(reset) {
+  const [family, schedule] = $("#scenario").value.split(":");
+  const load = stressTest ? stressTest.workPerOrder : Number($("#work").value);
+  ui.setting = study.cases.find((entry) => {
+    return entry.family === family && entry.schedule === schedule && entry.load === load &&
+      (!stressTest || entry.background === $("#background").value) &&
+      (!weatherTest || entry.weather === $("#weather").value) &&
+      (!fatigueTest || entry.fatigue === $("#fatigue").value);
+  });
+  const input = study.replays[Number($("#world").value)];
+  ui.frames = [false, true].map((aid) => simulate(input, ui.setting, ui.layout, aid));
+  ui.firstRefusal = ui.frames[0].findIndex((_, step) => ui.frames.some((frames) => frames[step].declined.length));
+  $("#jump-fatigue").hidden = !fatigueTest;
+  $("#jump-fatigue").disabled = ui.firstRefusal < 0;
+  $("#fatigue-mark").hidden = !fatigueTest || ui.setting.fatigue !== "on";
+  for (const choice of document.querySelectorAll("[data-layout]")) {
+    choice.setAttribute("aria-pressed", String(Number(choice.dataset.layout) === ui.layout));
+  }
+  renderReference();
+  renderBenchmark();
+  seek(reset ? 0 : ui.step);
+}
+
+for (const [index] of study.replays.entries()) {
+  $("#world").add(new Option("World " + (index + 1), index));
+}
+for (let index = 0; index < config.shops; index++) {
+  $("#shop").add(new Option(shopName(index), index));
+}
+
+$("#play").addEventListener("click", () => {
+  if (ui.playing) {
+    stop();
+    timeCaption();
+    return;
+  }
+  if (ui.step === last) seek(0);
+  ui.playing = true;
+  ui.lastTick = performance.now();
+  ui.progress = 0;
+  timeCaption();
+  ui.animation = requestAnimationFrame(playback);
+});
+$("#next").addEventListener("click", () => seek(ui.step + 1));
+$("#restart").addEventListener("click", () => seek(0));
+$("#deadline").addEventListener("click", () => seek(config.due));
+$("#jump-weather").addEventListener("click", () => seek(weatherTest.levels[ui.setting.weather]));
+$("#jump-fatigue").addEventListener("click", () => {
+  if (ui.firstRefusal < 0) return;
+  const step = ui.firstRefusal;
+  const frame = ui.frames.find((frames) => frames[step].declined.length)[step];
+  ui.shop = frame.declined[0][1];
+  seek(step);
+});
+$("#time").addEventListener("input", (event) => seek(Number(event.target.value)));
+$("#speed").addEventListener("click", () => {
+  ui.rate = ui.rate === 1 ? 2 : 1;
+  $("#speed").textContent = ui.rate + "×";
+  $("#speed").setAttribute("aria-label", "Playback speed " + ui.rate + " times");
+  ui.lastTick = performance.now();
+});
+for (const choice of document.querySelectorAll("[data-layout]")) {
+  choice.addEventListener("click", () => {
+    ui.layout = Number(choice.dataset.layout);
+    configure(false);
+  });
+}
+for (const selector of ["#weather", "#fatigue", "#background"]) {
+  $(selector).addEventListener("change", () => { if (stressTest) configure(false); });
+}
+for (const selector of ["#world", "#work", "#scenario"]) {
+  $(selector).addEventListener("change", () => configure(true));
+}
+$("#shop").addEventListener("change", () => {
+  ui.shop = Number($("#shop").value);
+  details();
+  renderBoards(ui.progress);
+});
+for (const id of worlds) {
+  const canvas = $("#" + id);
+  canvas.addEventListener("click", (event) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const positions = shopPositions(rect.width, rect.height);
+    const selected = positions.findIndex(([px, py]) => Math.hypot(px - x, py - y) < 18);
+    if (selected >= 0) {
+      ui.shop = selected;
+      details();
+      renderBoards(ui.progress);
+    }
+  });
+}
+
+if (weatherTest) {
+  $("#page-title").textContent = "When rain slows the shops";
+  $("#intro").textContent = "Play two copies of the same town. Rain hits both at the same time. Shop 01 gets temporary aid on the right.";
+  $("#baseline-link").hidden = false;
+  $("#weather-field").hidden = false;
+  $("#background-field").hidden = false;
+  $("#weather-mark").hidden = false;
+  $("#order-field").hidden = true;
+  $("#data-note").textContent = "Rain adds a fixed amount of work to the east shops for two steps. Open WEATHER.md for the test design and weather-results.json for the numbers.";
+}
+if (fatigueTest) {
+  document.title = "ELSEWHERE — The fatigue experiment";
+  $("#page-title").textContent = "When shops turn down work";
+  $("#intro").textContent = "Past overload can make a shop refuse an order even after it has room again.";
+  $("#baseline-link").hidden = false;
+  $("#baseline-link").href = "ELSEWHERE-weather.html";
+  $("#baseline-link").textContent = "Rain experiment";
+  $("#fatigue-field").hidden = false;
+  $("#background-field").hidden = false;
+  $("#order-field").hidden = true;
+  $("#world").value = fatigueTest.demoReplay;
+  $("#data-note").textContent = "Fatigue rises after an overloaded step and falls after a manageable one. Open FATIGUE.md for the design and fatigue-results.json for the numbers.";
+}
+configure(true);
+const resize = new ResizeObserver(() => {
+  renderBoards(ui.progress);
+  chart();
+});
+for (const canvas of document.querySelectorAll("canvas")) resize.observe(canvas);
+</script>
+</body>
+</html>

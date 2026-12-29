@@ -1,0 +1,35 @@
+{
+  "source": "https://doi.org/10.5281/zenodo.15487235",
+  "article": "https://doi.org/10.1080/00207543.2025.2549138",
+  "creator": "Duygu Yilmaz Eroglu",
+  "license": "CC BY 4.0",
+  "instance": "Data_i100_f5_k10",
+  "derivation": "Join jobs.csv to families.csv by family id. Record the family processing time and count of jobs.",
+  "families": [
+    {
+      "family": 1,
+      "processing_time": 22,
+      "jobs": 22
+    },
+    {
+      "family": 2,
+      "processing_time": 29,
+      "jobs": 18
+    },
+    {
+      "family": 3,
+      "processing_time": 17,
+      "jobs": 24
+    },
+    {
+      "family": 4,
+      "processing_time": 23,
+      "jobs": 19
+    },
+    {
+      "family": 5,
+      "processing_time": 25,
+      "jobs": 17
+    }
+  ]
+}

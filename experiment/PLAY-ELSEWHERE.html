@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ELSEWHERE — One extra worker</title>
+<style>
+:root {
+  color-scheme:light;
+  --paper:#f8f5ea;--card:#fffaf0;--ink:#252d27;--green:#254b3b;--muted:#50584d;
+  --edge:#bfbca8;--road:#dadac8;--red:#a64031;--blue:#265d86;--yellow:#e5b654;
+  --sans:"Avenir Next",Avenir,system-ui,sans-serif;
+  --label:"Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;
+}
+* {box-sizing:border-box}
+body {margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 var(--sans)}
+[hidden] {display:none!important}
+a {color:var(--green);text-underline-offset:.2em}
+button,select {font:inherit}
+button {cursor:pointer}
+button:focus-visible,select:focus-visible,a:focus-visible {outline:3px solid #29658a;outline-offset:4px}
+button:disabled {opacity:.55;cursor:default}
+p,h1,h2,h3 {margin:0}
+.wrap {width:min(1240px,calc(100% - 48px));margin-inline:auto}
+header {border-bottom:1px solid var(--edge);background:#efeddf}
+header .wrap {display:flex;min-height:51px;align-items:center;justify-content:space-between;gap:8px}
+.brand {display:inline-flex;align-items:center;gap:10px;font:850 17px/1 var(--label);letter-spacing:.13em}
+.brand::before {content:"";width:16px;height:18px;background:var(--green);box-shadow:inset -5px 0 #b8bf9c}
+header a {font-weight:650;font-size:13px}
+.hero {padding:18px 0 13px}
+h1 {font:810 clamp(40px,5.2vw,65px)/1.01 var(--label);letter-spacing:-.034em}
+.hero p {max-width:720px;font-size:15px;margin-top:4px;color:var(--muted)}
+.flow {display:flex;align-items:stretch;border-block:1px solid var(--edge);margin-bottom:10px}
+.flow-item {flex:1;min-width:0;border-right:1px solid var(--edge);padding:5px 10px;color:var(--muted);text-align:center;font-weight:670}
+.flow-item:first-child {border-left:1px solid var(--edge)}
+.flow-item[aria-current="step"] {background:var(--green);color:white}
+.controls {display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:50px;margin-bottom:11px}
+.controls-text {flex:1;min-width:170px}
+.controls-text strong {display:block;font-size:15px;line-height:1.3}
+.controls-text p {font-size:13px;color:var(--muted);margin-top:2px}
+.primary,.secondary {border:1px solid var(--green);border-radius:3px;padding:7px 13px;min-height:39px;font-weight:700;white-space:nowrap}
+.primary {color:white;background:var(--green)}
+.primary:hover {background:#193a2e}
+.secondary {color:var(--green);background:var(--card)}
+.secondary:hover {background:#e5eedf}
+.decision {background:#f6e6be;border:1px solid #b8995d;border-left:5px solid #a77332;margin:3px 0 12px;padding:10px 13px;display:flex;gap:10px 20px;align-items:center;flex-wrap:wrap}
+.decision h2 {font:800 23px/1.15 var(--label)}
+.decision p {font-size:13px;color:#4c4837;margin-top:3px}
+.decision > div:first-child {flex:1;min-width:160px}
+.decision-actions {display:flex;gap:7px;flex-wrap:wrap}
+.board-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.board {min-width:0;background:#e9ead8;border:1px solid #aaa98f;border-radius:4px;overflow:hidden}
+.board-header {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;min-height:52px;gap:5px 10px;padding:7px 12px;background:var(--card);border-bottom:1px solid #b1b09a}
+.board h2 {font:810 21px/1.1 var(--label);letter-spacing:-.015em}
+.board-header p {font-size:11px;color:var(--muted);font-weight:650}
+.tally {font:800 21px/1.1 var(--label);color:#6d3327;white-space:nowrap}
+canvas {width:100%;height:315px;display:block;cursor:crosshair}
+.event {padding:7px 12px;background:#fefbef;border-top:1px solid #b1b09a;font-size:12px;min-height:32px}
+.legend {display:flex;gap:8px 17px;flex-wrap:wrap;margin:8px 0 7px;color:var(--muted);font-size:12px}
+.legend span {display:inline-flex;align-items:center;gap:6px}
+.mark {width:10px;height:10px;display:inline-block;border:1px solid transparent;border-radius:2px}
+.mark.behind {background:var(--red)}
+.mark.packet {background:var(--blue)}
+.mark.worker {background:var(--yellow);border-color:#755520;border-radius:50%}
+.inspection {display:grid;grid-template-columns:minmax(150px,.65fr) 1fr 1fr;gap:7px 15px;align-items:center;border-block:1px solid var(--edge);padding:9px 0;font-size:12px}
+.inspection label {font-weight:700}
+.inspection select {background:var(--card);color:var(--ink);border:1px solid var(--edge);border-radius:2px;padding:4px 7px;margin:0 0 0 5px}
+.inspection p {color:var(--muted)}
+.inspection p strong {color:var(--ink);font-weight:760}
+.outcome {background:#e9ecda;border:1px solid #9fae95;margin:12px 0 0;padding:12px 14px;display:grid;grid-template-columns:1fr auto;align-items:start;gap:11px 16px}
+.outcome h2 {font:790 27px/1.15 var(--label)}
+.outcome p {margin-top:4px}
+.outcome .compare {font-size:13px;color:var(--muted)}
+.research {margin:16px 0 28px}
+summary {cursor:pointer;font-weight:720;color:var(--green)}
+.research p {margin-top:7px;max-width:720px}
+@media(max-width:840px) {
+  .wrap {width:calc(100% - 34px)}
+  canvas {height:294px}
+}
+@media(max-width:645px) {
+  .wrap {width:calc(100% - 22px)}
+  .hero {padding-top:13px}
+  .board-grid {grid-template-columns:1fr;gap:9px}
+  canvas {height:285px}
+  .board-header {min-height:47px}
+  .inspection {grid-template-columns:1fr 1fr}
+  .inspection label {grid-column:1/-1}
+  .outcome {grid-template-columns:1fr}
+  .decision {gap:8px}
+  .outcome .primary,.decision .primary,.decision .secondary {min-height:40px}
+}
+@media(prefers-reduced-motion:reduce) {html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="brand">ELSEWHERE</span>
+  <a href="#research">Why run the same shift twice?</a>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <h1>One extra worker</h1>
+    <p>Run the same print-shop district twice. Shop 01 gets an extra worker on the right. Can you end the shift with fewer shops falling behind?</p>
+  </section>
+
+  <div class="flow" aria-label="Shift progress">
+    <div class="flow-item" id="phase-open" aria-current="step">Shops open</div>
+    <div class="flow-item" id="phase-due">Orders come due</div>
+    <div class="flow-item" id="phase-close">Shops close</div>
+  </div>
+  <div class="controls">
+    <div class="controls-text" aria-live="polite">
+      <strong id="scene-title">Give Shop 01 a hand</strong>
+      <p id="scene-detail">Watch the shops send jobs to each other. Every job they accept needs staff time later.</p>
+    </div>
+    <button class="primary" type="button" id="play">Open the shops</button>
+    <button class="secondary" type="button" id="step" hidden>Next moment</button>
+    <button class="secondary" type="button" id="reset" hidden>Reset shift</button>
+  </div>
+  <section class="decision" id="decision" aria-labelledby="decision-title" hidden>
+    <div>
+      <h2 id="decision-title">The jobs are due. Keep the extra worker?</h2>
+      <p>The jobs already accepted still need to be printed.</p>
+    </div>
+    <div class="decision-actions">
+      <button class="secondary" type="button" id="send">Send them home</button>
+      <button class="primary" type="button" id="keep">Keep them on</button>
+    </div>
+  </section>
+
+  <div class="board-grid">
+    <section class="board" aria-labelledby="normal-title">
+      <div class="board-header">
+        <div><h2 id="normal-title">Usual staff</h2><p>Shop 01 has its regular crew</p></div>
+        <div class="tally" id="tally-normal">Ready to open</div>
+      </div>
+      <canvas id="normal-map" role="img" aria-label="Usual staff, shops ready to open"></canvas>
+      <p class="event" id="event-normal">Watch jobs travel between shops.</p>
+    </section>
+    <section class="board" aria-labelledby="extra-title">
+      <div class="board-header">
+        <div><h2 id="extra-title">Extra worker at Shop 01</h2><p id="worker-status">On duty at opening</p></div>
+        <div class="tally" id="tally-extra">Ready to open</div>
+      </div>
+      <canvas id="extra-map" role="img" aria-label="Extra worker at Shop 01, shops ready to open"></canvas>
+      <p class="event" id="event-extra">The gold marker follows the extra worker.</p>
+    </section>
+  </div>
+  <p class="legend"><span><i class="mark packet"></i>Job moving between shops</span>
+    <span><i class="mark behind"></i>More work than staff time</span>
+    <span><i class="mark worker"></i>Extra worker</span><span>Small numbers show jobs each shop accepted.</span>
+  </p>
+  <div class="inspection">
+    <label for="shop">Inspect
+      <select id="shop"></select>
+    </label>
+    <p><strong>Usual staff</strong> <span id="detail-normal">Opens when you start the shift.</span></p>
+    <p><strong>Extra worker</strong> <span id="detail-extra">Opens when you start the shift.</span></p>
+  </div>
+  <section class="outcome" id="outcome" aria-labelledby="outcome-title" hidden>
+    <div>
+      <h2 id="outcome-title"></h2>
+      <p id="outcome-detail"></p>
+      <p id="other-ending" class="compare" hidden></p>
+    </div>
+    <button class="primary" type="button" id="try-other"></button>
+  </section>
+
+  <details class="research" id="research">
+    <summary>What ELSEWHERE studies</summary>
+    <p>We replay the same situation with one change to see what that decision caused. Here we can follow the same shift with regular staff, an extra worker who leaves, or one who stays.</p>
+    <p>The research question is whether seeing only the early part of a simulation is enough to tell how a decision will turn out. This is one example shift. The study compares both endings across <span id="reference-pairs"></span> matched shifts.</p>
+    <p><a href="ELSEWHERE-budget.html">See the study results and computing costs</a></p>
+  </details>
+</main>
+<script id="shift-data" type="application/json">{"world":654,"steps":14,"due":8,"shops":16,"referencePairs":16384,"normal":[{"worker":false,"behind":[true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false],"routes":[[3,1],[4,3],[13,11],[14,13]],"pressure":[],"jobs":[0,1,0,1,0,0,0,0,0,0,0,1,0,1,0,0],"percent":[149,70,86,64,88,36,69,44,77,54,92,36,96,54,66,61],"count":1},{"worker":false,"behind":[true,true,true,false,false,false,false,false,false,true,false,false,false,false,false,false],"routes":[[4,3],[5,6],[6,7],[7,6]],"pressure":[],"jobs":[0,1,0,2,0,0,2,1,0,0,0,1,0,1,0,0],"percent":[117,142,115,31,33,37,78,41,56,118,85,36,43,0,70,49],"count":4},{"worker":false,"behind":[false,true,false,false,true,false,true,true,false,false,false,true,false,false,false,false],"routes":[[3,5],[5,3],[10,9],[15,8]],"pressure":[],"jobs":[0,1,0,3,0,1,2,1,1,1,0,1,0,1,0,0],"percent":[75,114,95,84,139,82,123,138,73,17,71,109,47,67,93,42],"count":5},{"worker":false,"behind":[true,true,true,true,true,true,true,true,false,true,true,false,false,false,false,false],"routes":[],"pressure":[],"jobs":[0,1,0,3,0,1,2,1,1,1,0,1,0,1,0,0],"percent":[110,124,134,105,141,104,139,116,5,108,112,9,54,77,57,94],"count":10},{"worker":false,"behind":[true,true,true,false,true,true,true,true,false,false,false,true,true,false,false,false],"routes":[[15,13]],"pressure":[],"jobs":[0,1,0,3,0,1,2,1,1,1,0,1,0,2,0,0],"percent":[213,247,130,86,212,154,157,132,73,94,97,113,101,0,100,64],"count":9},{"worker":false,"behind":[true,true,true,false,true,false,true,true,false,true,true,true,false,true,false,false],"routes":[],"pressure":[],"jobs":[0,1,0,3,0,1,2,1,1,1,0,1,0,2,0,0],"percent":[189,119,164,83,220,76,154,213,68,110,170,138,77,120,87,99],"count":10},{"worker":false,"behind":[true,true,true,true,true,true,true,true,true,false,true,true,true,true,false,true],"routes":[],"pressure":[],"jobs":[0,1,0,3,0,1,2,1,1,1,0,1,0,2,0,0],"percent":[159,170,156,121,185,145,133,166,136,83,124,125,113,119,52,107],"count":14},{"worker":false,"behind":[true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,false],"routes":[],"pressure":[],"jobs":[0,1,0,3,0,1,2,1,1,1,0,1,0,2,0,0],"percent":[164,221,136,114,203,148,143,250,142,122,196,105,152,176,180,85],"count":15},{"worker":false,"behind":[false,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true],"routes":[],"pressure":[[8,15]],"jobs":[0,1,0,3,0,1,2,1,1,1,0,1,0,2,0,0],"percent":[94,223,132,215,214,186,198,186,139,134,194,133,165,166,120,199],"count":15},{"worker":false,"behind":[true,true,false,true,true,true,true,true,true,true,true,true,true,true,true,false],"routes":[],"pressure":[[2,0]],"jobs":[0,1,0,3,0,1,2,1,1,1,0,1,0,2,0,0],"percent":[189,163,31,245,175,133,162,185,123,113,160,218,139,228,104,91],"count":14},{"worker":false,"behind":[true,true,true,true,false,false,true,true,true,false,true,true,true,true,true,true],"routes":[],"pressure":[[0,2],[8,15]],"jobs":[0,1,0,3,0,1,2,1,1,1,0,1,0,2,0,0],"percent":[178,210,100,186,81,100,163,180,151,89,174,221,125,150,137,127],"count":13},{"worker":false,"behind":[true,true,true,true,false,true,true,true,true,true,true,true,true,true,true,true],"routes":[],"pressure":[[3,5],[1,9]],"jobs":[0,1,0,3,0,1,2,1,1,1,0,1,0,2,0,0],"percent":[161,164,122,168,99,103,180,150,141,164,121,114,124,195,123,177],"count":15},{"worker":false,"behind":[true,true,false,true,true,true,true,true,false,true,true,true,true,true,true,true],"routes":[],"pressure":[[2,4]],"jobs":[0,1,0,3,0,1,2,1,1,1,0,1,0,2,0,0],"percent":[161,221,73,199,199,121,242,197,90,147,178,115,109,168,117,245],"count":14},{"worker":false,"behind":[false,true,true,true,false,true,true,true,true,true,true,true,false,true,false,false],"routes":[],"pressure":[[0,2],[0,8]],"jobs":[0,1,0,3,0,1,2,1,1,1,0,1,0,2,0,0],"percent":[28,197,143,218,83,106,222,149,108,127,120,193,46,176,74,59],"count":11}],"leaves":[{"worker":true,"behind":[false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false],"routes":[[0,6],[3,1],[4,3],[13,11],[14,13]],"pressure":[],"jobs":[0,1,0,1,0,0,1,0,0,0,0,1,0,1,0,0],"percent":[66,70,86,64,88,36,69,44,77,54,92,36,96,54,66,61],"count":0},{"worker":true,"behind":[false,true,false,false,false,false,false,false,false,true,false,false,false,false,false,false],"routes":[[4,3],[5,6],[6,7],[7,6]],"pressure":[],"jobs":[0,1,0,2,0,0,3,1,0,0,0,1,0,1,0,0],"percent":[52,142,93,31,33,37,56,14,36,118,85,36,43,0,70,49],"count":2},{"worker":true,"behind":[false,false,false,false,true,false,true,true,false,false,false,true,false,false,false,false],"routes":[[3,5],[5,3],[10,9],[15,8]],"pressure":[],"jobs":[0,1,0,3,0,1,3,1,1,1,0,1,0,1,0,0],"percent":[18,85,73,63,107,82,101,111,52,17,71,109,47,67,93,42],"count":4},{"worker":true,"behind":[false,true,true,false,true,true,true,false,false,false,true,false,false,false,false,false],"routes":[[8,0]],"pressure":[],"jobs":[1,1,0,3,0,1,3,1,1,1,0,1,0,1,0,0],"percent":[49,124,112,84,141,104,139,89,5,90,112,9,54,77,57,94],"count":6},{"worker":true,"behind":[false,true,false,false,true,true,true,true,false,false,false,false,true,false,false,false],"routes":[[3,2],[15,13]],"pressure":[],"jobs":[1,1,1,3,0,1,3,1,1,1,0,1,0,2,0,0],"percent":[79,162,86,86,180,112,112,105,53,94,69,93,101,0,100,37],"count":6},{"worker":true,"behind":[false,false,true,false,true,false,true,true,false,false,true,true,false,false,false,false],"routes":[],"pressure":[],"jobs":[1,1,1,3,0,1,3,1,1,1,0,1,0,2,0,0],"percent":[69,91,142,61,188,76,132,186,48,91,141,138,56,99,87,99],"count":6},{"worker":true,"behind":[false,true,true,false,true,true,true,true,true,false,false,false,false,true,false,false],"routes":[],"pressure":[],"jobs":[1,1,1,3,0,1,3,1,1,1,0,1,0,2,0,0],"percent":[71,141,112,100,185,145,111,112,115,64,96,84,92,119,30,54],"count":8},{"worker":true,"behind":[false,true,false,true,true,true,true,true,false,false,true,false,true,true,true,false],"routes":[],"pressure":[],"jobs":[1,1,1,3,0,1,3,1,1,1,0,1,0,2,0,0],"percent":[73,192,92,114,170,126,121,223,81,66,139,63,110,112,137,85],"count":10},{"worker":false,"behind":[false,true,true,true,true,true,true,true,true,true,true,true,true,true,false,true],"routes":[],"pressure":[[1,2],[10,8],[1,9],[10,11]],"jobs":[1,1,1,3,0,1,3,1,1,1,0,1,0,2,0,0],"percent":[84,166,148,193,182,186,214,159,119,115,108,112,144,145,99,146],"count":14},{"worker":false,"behind":[true,true,false,true,true,true,true,true,true,true,true,true,true,true,true,false],"routes":[],"pressure":[[2,0],[8,14]],"jobs":[1,1,1,3,0,1,3,1,1,1,0,1,0,2,0,0],"percent":[248,163,68,245,175,133,200,185,103,113,160,218,119,206,104,65],"count":14},{"worker":false,"behind":[true,true,true,true,false,false,true,true,true,false,true,true,true,true,true,true],"routes":[],"pressure":[[0,2],[8,15]],"jobs":[1,1,1,3,0,1,3,1,1,1,0,1,0,2,0,0],"percent":[237,210,138,186,81,100,201,180,151,89,174,221,125,150,137,127],"count":13},{"worker":false,"behind":[true,true,true,true,false,true,true,true,true,true,true,true,true,true,true,true],"routes":[],"pressure":[[3,5],[1,9]],"jobs":[1,1,1,3,0,1,3,1,1,1,0,1,0,2,0,0],"percent":[220,164,160,168,99,103,218,150,141,164,121,114,124,195,123,177],"count":15},{"worker":false,"behind":[true,true,true,true,true,true,true,true,false,true,true,true,true,true,true,true],"routes":[],"pressure":[[2,4]],"jobs":[1,1,1,3,0,1,3,1,1,1,0,1,0,2,0,0],"percent":[220,221,111,199,199,121,280,197,90,147,178,115,109,168,117,245],"count":15},{"worker":false,"behind":[true,true,true,true,true,true,true,true,true,true,true,true,false,true,false,false],"routes":[],"pressure":[[0,8]],"jobs":[1,1,1,3,0,1,3,1,1,1,0,1,0,2,0,0],"percent":[122,225,181,239,115,106,260,149,108,127,120,193,46,176,74,59],"count":13}],"stays":[{"worker":true,"behind":[false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false],"routes":[[0,6],[3,1],[4,3],[13,11],[14,13]],"pressure":[],"jobs":[0,1,0,1,0,0,1,0,0,0,0,1,0,1,0,0],"percent":[66,70,86,64,88,36,69,44,77,54,92,36,96,54,66,61],"count":0},{"worker":true,"behind":[false,true,false,false,false,false,false,false,false,true,false,false,false,false,false,false],"routes":[[4,3],[5,6],[6,7],[7,6]],"pressure":[],"jobs":[0,1,0,2,0,0,3,1,0,0,0,1,0,1,0,0],"percent":[52,142,93,31,33,37,56,14,36,118,85,36,43,0,70,49],"count":2},{"worker":true,"behind":[false,false,false,false,true,false,true,true,false,false,false,true,false,false,false,false],"routes":[[3,5],[5,3],[10,9],[15,8]],"pressure":[],"jobs":[0,1,0,3,0,1,3,1,1,1,0,1,0,1,0,0],"percent":[18,85,73,63,107,82,101,111,52,17,71,109,47,67,93,42],"count":4},{"worker":true,"behind":[false,true,true,false,true,true,true,false,false,false,true,false,false,false,false,false],"routes":[[8,0]],"pressure":[],"jobs":[1,1,0,3,0,1,3,1,1,1,0,1,0,1,0,0],"percent":[49,124,112,84,141,104,139,89,5,90,112,9,54,77,57,94],"count":6},{"worker":true,"behind":[false,true,false,false,true,true,true,true,false,false,false,false,true,false,false,false],"routes":[[3,2],[15,13]],"pressure":[],"jobs":[1,1,1,3,0,1,3,1,1,1,0,1,0,2,0,0],"percent":[79,162,86,86,180,112,112,105,53,94,69,93,101,0,100,37],"count":6},{"worker":true,"behind":[false,false,true,false,true,false,true,true,false,false,true,true,false,false,false,false],"routes":[],"pressure":[],"jobs":[1,1,1,3,0,1,3,1,1,1,0,1,0,2,0,0],"percent":[69,91,142,61,188,76,132,186,48,91,141,138,56,99,87,99],"count":6},{"worker":true,"behind":[false,true,true,false,true,true,true,true,true,false,false,false,false,true,false,false],"routes":[],"pressure":[],"jobs":[1,1,1,3,0,1,3,1,1,1,0,1,0,2,0,0],"percent":[71,141,112,100,185,145,111,112,115,64,96,84,92,119,30,54],"count":8},{"worker":true,"behind":[false,true,false,true,true,true,true,true,false,false,true,false,true,true,true,false],"routes":[],"pressure":[],"jobs":[1,1,1,3,0,1,3,1,1,1,0,1,0,2,0,0],"percent":[73,192,92,114,170,126,121,223,81,66,139,63,110,112,137,85],"count":10},{"worker":true,"behind":[false,true,true,true,true,true,true,true,true,true,true,true,true,true,false,true],"routes":[],"pressure":[[1,2],[10,8],[1,9],[10,11]],"jobs":[1,1,1,3,0,1,3,1,1,1,0,1,0,2,0,0],"percent":[37,166,148,193,182,186,214,159,119,115,108,112,144,145,99,146],"count":14},{"worker":true,"behind":[true,true,false,true,true,true,true,true,true,true,true,true,true,true,true,false],"routes":[],"pressure":[[2,0],[8,14]],"jobs":[1,1,1,3,0,1,3,1,1,1,0,1,0,2,0,0],"percent":[110,163,68,245,175,133,200,185,103,113,160,218,119,206,104,65],"count":14},{"worker":true,"behind":[true,true,true,true,false,false,true,true,true,false,true,true,true,true,true,true],"routes":[],"pressure":[[0,2],[8,15]],"jobs":[1,1,1,3,0,1,3,1,1,1,0,1,0,2,0,0],"percent":[105,210,138,186,81,100,201,180,151,89,174,221,125,150,137,127],"count":13},{"worker":true,"behind":[false,true,true,true,false,true,true,true,true,true,true,true,true,true,true,true],"routes":[],"pressure":[[3,5],[1,9]],"jobs":[1,1,1,3,0,1,3,1,1,1,0,1,0,2,0,0],"percent":[98,164,160,168,99,103,218,150,141,164,121,114,124,195,123,177],"count":14},{"worker":true,"behind":[false,true,false,true,true,true,true,true,false,true,true,true,true,true,true,true],"routes":[],"pressure":[[2,4]],"jobs":[1,1,1,3,0,1,3,1,1,1,0,1,0,2,0,0],"percent":[98,221,89,199,199,121,258,170,70,147,178,115,109,168,117,245],"count":13},{"worker":true,"behind":[false,true,true,true,false,true,true,true,false,true,true,true,false,true,false,false],"routes":[],"pressure":[[1,2]],"jobs":[1,1,1,3,0,1,3,1,1,1,0,1,0,2,0,0],"percent":[39,197,159,218,83,106,238,122,88,127,120,193,46,176,74,59],"count":10}],"study":{"leaves":[0.04205322265625,0.04062195169819317,0.04348449361430683],"stays":[-0.03490447998046875,-0.03667317385846812,-0.03313578610246938]}}</script>
+<script>
+"use strict";
+
+const trace=JSON.parse(document.querySelector("#shift-data").textContent);
+const $=(selector)=>document.querySelector(selector);
+const worlds=["normal","extra"];
+const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+const game={status:"ready",step:-1,choice:null,progress:0,shop:0,animation:null,started:0,seen:new Set()};
+const ink="#282e27";
+const red="#a64031";
+const blue="#265d86";
+const gold="#e5b654";
+const last=trace.steps-1;
+const shopImage=new Image();
+shopImage.addEventListener("load",()=>renderBoards());
+shopImage.src="data:image/webp;base64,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";
+
+function shopName(index) {
+  return "Shop "+String(index+1).padStart(2,"0");
+}
+
+function activeWorld(world) {
+  return trace[world==="normal"?"normal":game.choice||"leaves"];
+}
+
+function setupCanvas(canvas) {
+  const width=canvas.clientWidth;
+  const height=canvas.clientHeight;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const pixels=[Math.round(width*dpr),Math.round(height*dpr)];
+  if(canvas.width!==pixels[0]||canvas.height!==pixels[1]){
+    canvas.width=pixels[0];
+    canvas.height=pixels[1];
+  }
+  const ctx=canvas.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,width,height);
+  return {ctx,width,height};
+}
+
+function positions(width,height) {
+  const pad=Math.max(32,width*.1);
+  const horizontal=(width-2*pad)/3;
+  const vertical=(height-79)/3;
+  return Array.from({length:trace.shops},(_,shop)=>{
+    const local=shop%8;
+    const district=shop<8?0:2;
+    return [pad+horizontal*(district+local%2),39+vertical*Math.floor(local/2)];
+  });
+}
+
+function stroke(ctx,points,color,width=1) {
+  ctx.strokeStyle=color;
+  ctx.lineWidth=width;
+  ctx.beginPath();
+  points.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));
+  ctx.stroke();
+}
+
+function text(ctx,value,x,y,style,color) {
+  ctx.font=style;
+  ctx.textAlign="center";
+  ctx.fillStyle=color;
+  ctx.fillText(value,x,y);
+}
+
+function drawStreets(ctx,width,height,shops) {
+  ctx.fillStyle="#edefdf";
+  ctx.fillRect(0,0,width,height);
+  for(let y=14;y<height;y+=22) {
+    for(let x=12;x<width;x+=22) {
+      ctx.fillStyle="#d9dcc6";
+      ctx.fillRect(x,y,1,1);
+    }
+  }
+  for(let row=0;row<4;row++) {
+    const y=shops[row*2][1]+17;
+    stroke(ctx,[[8,y],[width-8,y]],"#dbdecd",11);
+    stroke(ctx,[[8,y],[width-8,y]],"#fcfcf1",1);
+  }
+  for(const x of [(shops[0][0]+shops[1][0])/2,width/2,(shops[8][0]+shops[9][0])/2]) {
+    stroke(ctx,[[x,12],[x,height-15]],"#dbdecd",11);
+    stroke(ctx,[[x,12],[x,height-15]],"#fcfcf1",1);
+  }
+}
+
+function drawShop(ctx,x,y,width,frame,index,worker) {
+  const behind=frame?.behind[index];
+  const jobs=frame?.jobs[index]||0;
+  const active=game.shop===index;
+  if(active||behind) {
+    ctx.fillStyle=behind?"#efcdbb":"#d2dfc5";
+    ctx.fillRect(x-width/2-3,y-23,width+6,47);
+  }
+  if(shopImage.complete&&shopImage.naturalWidth) {
+    const height=width*shopImage.naturalHeight/shopImage.naturalWidth;
+    ctx.drawImage(shopImage,x-width/2,y+15-height,width,height);
+  } else {
+    ctx.fillStyle="#ddd2ae";
+    ctx.fillRect(x-15,y-19,30,32);
+    ctx.fillStyle="#38564b";
+    ctx.fillRect(x-17,y-22,34,10);
+    ctx.fillStyle="#b4825c";
+    ctx.fillRect(x-7,y-4,14,17);
+  }
+  if(frame) {
+    ctx.fillStyle="#e3e5d8";
+    ctx.fillRect(x-14,y+17,28,3);
+    const load=Math.min(1,frame.percent[index]/100);
+    ctx.fillStyle=behind?red:"#527c57";
+    ctx.fillRect(x-14,y+17,28*load,3);
+  }
+  text(ctx,String(index+1).padStart(2,"0"),x,y+32,"700 10px system-ui",behind?red:ink);
+  if(jobs) {
+    ctx.fillStyle=game.step>=trace.due?"#c9ab77":"#c8d9e1";
+    ctx.fillRect(x+width/2-5,y-19,15,13);
+    text(ctx,String(jobs),x+width/2+2,y-9,"740 9px system-ui",ink);
+  }
+  if(worker&&index===0) {
+    ctx.fillStyle=gold;
+    ctx.strokeStyle="#74561d";
+    ctx.lineWidth=1;
+    ctx.beginPath();
+    ctx.arc(x-width/2+3,y-13,8,0,Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+    text(ctx,"+",x-width/2+3,y-9.5,"840 12px system-ui",ink);
+  }
+}
+
+function packets(ctx,routes,shops,progress,pressure=false) {
+  for(const [index,[a,b]] of routes.entries()) {
+    const [x0,y0]=shops[a];
+    const [x1,y1]=shops[b];
+    const fixed=reduceMotion.matches ? .57 : progress;
+    const phase=Math.max(0,Math.min(1,fixed*1.34-index*.045));
+    stroke(ctx,[[x0,y0+10],[x1,y1+10]],pressure?"#c29377":"#8aa3b3",1);
+    if(phase>=1&&!reduceMotion.matches)continue;
+    const x=x0+(x1-x0)*phase;
+    const y=y0+10+(y1-y0)*phase;
+    if(pressure){
+      ctx.fillStyle=red;
+      ctx.beginPath();
+      ctx.arc(x,y,3,0,Math.PI*2);
+      ctx.fill();
+    }else{
+      ctx.fillStyle=blue;
+      ctx.fillRect(x-5,y-3,10,7);
+      stroke(ctx,[[x-4,y-2],[x,y+1],[x+4,y-2]],"#fff8e5",1);
+    }
+  }
+}
+
+function drawBoard(world) {
+  const canvas=$("#"+world+"-map");
+  const {ctx,width,height}=setupCanvas(canvas);
+  const shops=positions(width,height);
+  const frame=activeWorld(world)[game.step];
+  const worker=frame?.worker??world==="extra";
+  const sprite=Math.min(60,Math.max(38,(width-80)/6.1));
+  drawStreets(ctx,width,height,shops);
+  if(frame?.routes.length)packets(ctx,frame.routes,shops,game.progress);
+  if(frame?.pressure.length)packets(ctx,frame.pressure,shops,game.progress,true);
+  shops.forEach(([x,y],index)=>drawShop(ctx,x,y,sprite,frame,index,worker));
+}
+
+function renderBoards() {
+  worlds.forEach(drawBoard);
+}
+
+function publishedAverage() {
+  const describe=(result)=>{
+    const amount=Math.abs(100*result[0]).toFixed(2);
+    return amount + " percentage points " + (result[0]>=0?"more":"fewer") + " shops behind";
+  };
+  $("#reference-pairs").textContent=trace.referencePairs.toLocaleString();
+  const paragraph=document.createElement("p");
+  paragraph.textContent="In the study, sending the worker home led to "+describe(trace.study.leaves)+
+    " than usual staff. Keeping the worker led to "+describe(trace.study.stays)+".";
+  $("#research").insertBefore(paragraph,$("#research").lastElementChild);
+}
+
+function renderDetails() {
+  $("#shop").value=game.shop;
+  for(const world of worlds){
+    const frame=activeWorld(world)[game.step];
+    let event="Watch jobs travel between shops.";
+    let detail="Opens when you start the shift.";
+    if(frame){
+      const count=frame.count;
+      const jobs=frame.jobs.reduce((a,b)=>a+b,0);
+      event=game.step<trace.due
+        ? (frame.routes.length?frame.routes.length+" sent this moment · ":"")+jobs+" accepted jobs waiting"
+        : jobs+" accepted jobs now due";
+      detail=frame.percent[game.shop]+"% of staff time needed · "+frame.jobs[game.shop]+
+        (game.step<trace.due?" jobs queued":" jobs due");
+      $("#tally-"+world).textContent=count+" shops behind";
+      $("#"+world+"-map").setAttribute("aria-label",(world==="normal"?"Usual staff":"Extra-worker shift")+
+        ", "+count+" shops behind. Use the shop selector to inspect shops.");
+    } else {
+      $("#tally-"+world).textContent="Ready to open";
+      if(world==="extra")event="The gold marker follows the extra worker.";
+    }
+    $("#event-"+world).textContent=event;
+    $("#detail-"+world).textContent=detail;
+  }
+  const helper=activeWorld("extra")[game.step]?.worker;
+  $("#worker-status").textContent=game.step<0?"On duty at opening":
+    helper?"On duty at Shop 01":"Extra worker sent home";
+}
+
+function closing() {
+  const normal=trace.normal[last].count;
+  const withHelp=activeWorld("extra")[last].count;
+  const difference=withHelp-normal;
+  const outcome=difference===0?"The same number of shops fell behind":
+    Math.abs(difference)+(difference===1?" shop":" shops")+(difference>0?" more fell behind":" fewer fell behind");
+  $("#outcome-title").textContent=outcome;
+  $("#outcome-detail").textContent="At closing, "+normal+" shops were behind with usual staff. "+
+    "With the worker "+(game.choice==="leaves"?"sent home":"kept on")+", "+withHelp+" were behind.";
+  const other=game.choice==="leaves"?"stays":"leaves";
+  $("#try-other").textContent=other==="stays"?"Try keeping the worker":"Try sending them home";
+  $("#other-ending").hidden=!game.seen.has(other);
+  if(game.seen.has(other)){
+    $("#other-ending").textContent="Same shift, both endings · Worker leaves: "+trace.leaves[last].count+
+      " behind. Worker stays: "+trace.stays[last].count+" behind.";
+  }
+}
+
+function controls() {
+  const pastDeadline=game.step>=trace.due;
+  const choice=game.status==="decision";
+  const complete=game.status==="closed";
+  $("#decision").hidden=!choice;
+  $("#outcome").hidden=!complete;
+  $("#play").hidden=choice||complete;
+  $("#reset").hidden=game.status==="ready";
+  $("#step").hidden=game.status!=="paused";
+  $("#play").textContent=game.status==="ready"?"Open the shops":game.status==="running"?"Pause":"Resume shift";
+  for(const [label,active] of [["open",!pastDeadline&&!choice],["due",choice||pastDeadline&&!complete],["close",complete]]){
+    const element=$("#phase-"+label);
+    if(active)element.setAttribute("aria-current","step");
+    else element.removeAttribute("aria-current");
+  }
+
+  let title="Give Shop 01 a hand";
+  let detail="Watch jobs travel between shops. Each job they take on needs staff time later.";
+  if(game.step>=0&&game.step<trace.due){
+    title=choice?"The early results are in":"Shops accept work for later";
+    detail=choice?"Compare how many shops are behind before the queued jobs come due.":
+      "The extra worker gives Shop 01 more staff time. Blue parcels are jobs sent to other shops.";
+  } else if(pastDeadline){
+    title=complete?"Closing time":"The queued jobs become today’s work";
+    detail=complete?"Compare the count on the two boards, then try the other ending.":
+      game.choice==="leaves"?"The extra worker has left. The shops still have the jobs they already accepted.":
+      "The extra worker stays at Shop 01 as the accepted jobs come due.";
+    if(!complete&&worlds.some(world=>activeWorld(world)[game.step].pressure.length))
+      detail+=" Orange dots show pressure spreading between shops.";
+  }
+  $("#scene-title").textContent=title;
+  $("#scene-detail").textContent=detail;
+  if(complete)closing();
+}
+
+function render() {
+  controls();
+  renderDetails();
+  renderBoards();
+}
+
+function halt() {
+  if(game.animation!==null)cancelAnimationFrame(game.animation);
+  game.animation=null;
+}
+
+function navigateTo(selector) {
+  const element=$(selector);
+  element.focus({preventScroll:true});
+  element.scrollIntoView({block:"nearest",behavior:reduceMotion.matches?"instant":"smooth"});
+}
+
+function advance(now) {
+  if(game.step===trace.due-1&&!game.choice){
+    halt();
+    game.status="decision";
+    game.progress=1;
+    render();
+    navigateTo("#send");
+    return false;
+  }
+  if(game.step===last){
+    halt();
+    game.status="closed";
+    game.seen.add(game.choice);
+    game.progress=1;
+    render();
+    navigateTo("#try-other");
+    return false;
+  }
+  game.step+=1;
+  game.started=now;
+  game.progress=0;
+  render();
+  return true;
+}
+
+function tick(now) {
+  const duration=790;
+  game.progress=Math.min(1,(now-game.started)/duration);
+  if(game.progress>=1&&!advance(now))return;
+  if(!reduceMotion.matches)renderBoards();
+  game.animation=requestAnimationFrame(tick);
+}
+
+function run() {
+  halt();
+  game.status="running";
+  game.started=performance.now()-790*game.progress;
+  if(game.step<0) advance(performance.now());
+  render();
+  game.animation=requestAnimationFrame(tick);
+}
+
+function choose(which) {
+  game.step=trace.due-1;
+  game.choice=which;
+  game.progress=1;
+  run();
+}
+
+function select(index) {
+  game.shop=index;
+  renderDetails();
+  renderBoards();
+}
+
+for(let shop=0;shop<trace.shops;shop++)$("#shop").add(new Option(shopName(shop),shop));
+$("#shop").addEventListener("change",(event)=>select(Number(event.target.value)));
+$("header a").addEventListener("click",()=>{$("#research").open=true;});
+for(const world of worlds){
+  const canvas=$("#"+world+"-map");
+  canvas.addEventListener("click",(event)=>{
+    const rect=canvas.getBoundingClientRect();
+    const shop=positions(rect.width,rect.height).findIndex(([x,y])=>Math.hypot(x-event.clientX+rect.left,y-event.clientY+rect.top)<30);
+    if(shop>=0)select(shop);
+  });
+}
+$("#play").addEventListener("click",()=>{
+  if(game.status==="running"){
+    halt();
+    game.status="paused";
+    render();
+  }else run();
+});
+$("#step").addEventListener("click",()=>{
+  halt();
+  if(advance(performance.now())){
+    game.progress=.5;
+    render();
+  }
+});
+$("#send").addEventListener("click",()=>choose("leaves"));
+$("#keep").addEventListener("click",()=>choose("stays"));
+$("#try-other").addEventListener("click",()=>choose(game.choice==="leaves"?"stays":"leaves"));
+$("#reset").addEventListener("click",()=>{
+  halt();
+  game.status="ready";
+  game.choice=null;
+  game.step=-1;
+  game.progress=0;
+  game.seen.clear();
+  render();
+  $("#play").focus();
+});
+new ResizeObserver(renderBoards).observe(document.querySelector(".board-grid"));
+publishedAverage();
+render();
+</script>
+</body>
+</html>
