@@ -1,6 +1,8 @@
 # ELSEWHERE
 
-**[Play Night Shift](https://chandan3108.github.io/ELSEWHERE_counterfactual_research/experiment/PLAY-PARTNERS.html)** · [Read the paper](ELSEWHERE-paper.pdf) · [One-page overview](ELSEWHERE-brief.pdf) · [Code and data guide](experiment/README.md)
+[**Same Help, Opposite Outcomes: Late Spillovers and Early Simulation Limits in Multi-Agent Systems**](ELSEWHERE-paper.pdf)
+
+**[Play Night Shift](https://chandan3108.github.io/ELSEWHERE_counterfactual_research/experiment/PLAY-PARTNERS.html)** · [One-page overview](ELSEWHERE-brief.pdf) · [Code and data guide](experiment/README.md)
 
 **How soon can you tell whether an extra worker helped?**
 
