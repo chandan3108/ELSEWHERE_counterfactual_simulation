@@ -2,6 +2,8 @@
 
 [**Same Help, Opposite Outcomes: Late Spillovers and Early Simulation Limits in Multi-Agent Systems**](ELSEWHERE-paper.pdf)
 
+Chandan N. · Department of Computer Science and Engineering (Artificial Intelligence and Machine Learning), PES University, Bengaluru, India
+
 **[Play Night Shift](https://chandan3108.github.io/ELSEWHERE_counterfactual_simulation/experiment/PLAY-PARTNERS.html)** · [One-page overview](ELSEWHERE-brief.pdf) · [Code and data guide](experiment/README.md)
 
 **How soon can you tell whether an extra worker helped?**
