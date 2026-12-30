@@ -120,7 +120,7 @@ def budget(data):
 
 
 def forecast(checkpoint, oracle):
-    fig, ax = panel(height=2.18)
+    fig, ax = panel(height=2.45)
     steps = sorted({entry["cutoff"] for entry in checkpoint["rows"]})
     observed = [[r for r in checkpoint["rows"] if r["cutoff"] == step] for step in steps]
     ideal = [[r for r in oracle["rows"] if r["cutoff"] == step] for step in steps]
@@ -139,7 +139,8 @@ def forecast(checkpoint, oracle):
     ax.set(ylim=(0, 1.02), xticks=steps, xlabel="Steps elapsed",
            ylabel="Variance removed")
     ax.yaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:.0%}"))
-    ax.legend(frameon=False, loc="upper left", fontsize=6.9, handlelength=2.)
+    ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(.5, 1.01), ncol=2,
+              fontsize=6.7, handlelength=1.8, columnspacing=.9)
     save(fig, "forecast-frontier.pdf")
 
 
@@ -149,7 +150,7 @@ def partner_control(data):
     focus = entries[1]["scenarios"][1]
     keys = tuple(focus["edges"])
     labels = ("Worker linked to quieter shops", "Worker linked to busier shops")
-    for position, (label, color, marker) in enumerate(zip(labels, (CORAL, MINT), ("o", "s"))):
+    for position, (label, color, marker) in enumerate(zip(labels, (MINT, CORAL), ("s", "o"))):
         offset = -.12 if position == 0 else .12
         main = [entry["scenarios"][1]["endogenous"][keys[position]]["adjusted_final"] for entry in entries]
         cases = [
