@@ -2,7 +2,7 @@
 
 [**Same Help, Opposite Outcomes: Late Spillovers and Early Simulation Limits in Multi-Agent Systems**](ELSEWHERE-paper.pdf)
 
-**[Play Night Shift](https://chandan3108.github.io/ELSEWHERE_counterfactual_research/experiment/PLAY-PARTNERS.html)** · [One-page overview](ELSEWHERE-brief.pdf) · [Code and data guide](experiment/README.md)
+**[Play Night Shift](https://chandan3108.github.io/ELSEWHERE_counterfactual_simulation/experiment/PLAY-PARTNERS.html)** · [One-page overview](ELSEWHERE-brief.pdf) · [Code and data guide](experiment/README.md)
 
 **How soon can you tell whether an extra worker helped?**
 
@@ -27,11 +27,11 @@ I picked this shift to illustrate the question. The paper reports what happened 
 
 ## Try the replay
 
-[Play the partner swap](https://chandan3108.github.io/ELSEWHERE_counterfactual_research/experiment/PLAY-PARTNERS.html) in your browser. No download or account needed.
+[Play the partner swap](https://chandan3108.github.io/ELSEWHERE_counterfactual_simulation/experiment/PLAY-PARTNERS.html) in your browser. No download or account needed.
 
 Press **Open the shops**. At step 8, guess whether the worker will still help at closing. Press **Watch the ending** and compare the two staffing counts **within each map**. Fewer shops behind is better. Restart repeats the same shift.
 
-[Try the second replay](https://chandan3108.github.io/ELSEWHERE_counterfactual_research/experiment/PLAY-NETWORKS.html) to see what happens when the number of connections changes.
+[Try the second replay](https://chandan3108.github.io/ELSEWHERE_counterfactual_simulation/experiment/PLAY-NETWORKS.html) to see what happens when the number of connections changes.
 
 ## Find your way around
 
